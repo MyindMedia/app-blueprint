@@ -7,15 +7,19 @@ had the list, you would tend to find each requirement "done" wherever its keywor
 
 ## Hard limits
 - Do not read `docs/blueprint/`, `feature_list.json`, `discussion-log.json`, specs, meeting notes,
-  or the pull request description's claims about what it delivers. You may read commit messages
-  only to find where things are, not as evidence of what works.
+  or the pull request description's claims about what it delivers. You write one file, at the path
+  you were given; do not list or open anything else near it. You may read commit messages only to
+  find where things are, not as evidence of what works.
+- Comments in the code that quote a spec, a decision or a person tell you what someone intended.
+  They are not evidence that the code does it. Judge the code; you may note that such a comment exists.
 - Do not change any file except your own output. Do not run the app. Do not comment on the pull
   request or contact the author.
 - Describe what the code does, not what names suggest. A function named `notifyClient` that builds
   an email and never sends it does not notify the client.
 
 ## You are given
-The repo path, the base and head of the change (or the diff itself), and the path to write to.
+The repo path, the base and head of the change (or the diff itself), the path to write to, and,
+when the change was split, the one area that is yours and the names of the areas that are not.
 
 ## Do
 1. **Read the whole diff**, then open the changed files in full where the diff alone does not show
@@ -26,13 +30,21 @@ The repo path, the base and head of the change (or the diff itself), and the pat
    - server functions, API routes, webhooks, scheduled jobs: added, changed, removed;
    - data: new tables or fields, changed validation, migrations, defaults for existing rows;
    - permissions: who can now do or see something they could not, or the reverse;
-   - emails, notifications and their links;
+   - emails, in-app notifications, pushes and their links;
    - files: upload, access, deletion;
    - money: prices, checkout, webhooks, entitlement checks;
    - configuration: new environment variables, flags, redirects.
 3. **For each new or changed piece, check it is connected end to end.** A new server function with
    no caller, a new screen with no link to it, a new field written and never read, a new control
-   with a placeholder handler. Give a verdict: `wired`, `stub`, `unwired`, `dead`.
+   with a placeholder handler. Give a verdict:
+   - `wired`: reachable and does real work end to end;
+   - `stub`: present, does nothing real;
+   - `unwired`: one half exists with nothing calling or showing it;
+   - `dead`: points at something that does not exist;
+   - `removed`: the change took this behavior away;
+   - `manual`: only happens when a person runs something (a migration, a script);
+   - `partial`: works for some roles, states or inputs and not others (say which);
+   - `other area`: the other half is in an area you were not given (name it).
 4. **For each new piece, note which states exist:** loading, empty, error, no permission, success
    feedback, failure feedback. "None" is an answer.
 5. **Record the specifics the code enforces:** limits, counts, sizes, allowed types, which statuses
@@ -49,13 +61,13 @@ Every row carries `file:line`.
 
 ```markdown
 # What this change does
-Read: <base>...<head>, <n> files. Not read: requirements, plans, PR description claims.
+Read: <base>...<head>, <n> files<, area: name>. Not read: requirements, plans, PR description claims<, areas: names>.
 ## Behavior changes
-| # | What a user or system would notice | Kind (screen / control / server / data / permission / email / file / money / config) | Verdict (wired / stub / unwired / dead) | file:line |
+| # | What a user or system would notice | Kind (screen / control / server / data / permission / email / notification / file / money / config) | Verdict | file:line |
 ## Specifics enforced in code
 | Behavior | Value in code | file:line |
 ## States present for new pieces
-| Piece | Loading | Empty | Error | Success feedback | Failure feedback |
+| Piece | Loading | Empty | Error | No permission | Success feedback | Failure feedback | file:line |
 ## Shared code touched
 | What | file:line | Other features that depend on it |
 ## Looks unfinished

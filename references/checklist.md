@@ -48,7 +48,7 @@ A JSON array at the repo root. One object per feature.
 | `description` | one sentence | States behavior a user could observe, not an implementation |
 | `test_steps` | array of strings | See below |
 | `source` | interview, meeting, founder, market, ux, ui, dev, catalog, product-type, industry, blind-pass, audit | Where the item came from |
-| `origin` | `REQ-NNN` | Items that came from a meeting: the discussion-log entry behind them. Leave it out otherwise |
+| `origin` | `REQ-NNN`, or a list of them | Items that came from a meeting: the discussion-log entries behind them. Leave it out otherwise. `checklist.py link` uses it to fill the log |
 | `supersedes` | a checklist ID | When a later decision replaces an approved item: the new item names the old one, and the old one drops to priority 3 |
 | `passes` | true / false | true only with evidence |
 | `status` | untested, pass, missing, stub, unwired, broken, partial, unchecked | Set in check and validate mode; see `validate.md` |

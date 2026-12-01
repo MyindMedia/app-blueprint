@@ -12,6 +12,12 @@ how to write items and test steps. Follow it exactly.
 `docs/blueprint/PRD.md`, `TECHNICAL.md`, `DESIGN.md`, the files in `docs/blueprint/work/`, and
 (validate mode) the existing `feature_list.json` if there is one.
 
+**When there is no PRD** (intake from meeting notes, or a validate run on an app nobody planned):
+your sources are the discussion log or the owner's statement, plus the app's own code if it exists.
+Take real routes, button labels and seeded accounts from the repo so the steps can be followed. One
+to two items per requirement; set `origin` to the `REQ` id, or a list of ids when one item serves
+several. If there is no app yet, keep steps general and list the fixtures as "to be defined".
+
 ## Do
 1. **Walk the sources in order** and emit items as you go. An item is something a user or owner
    would name ("reschedule a booking", "the signed-out deep link comes back"), with the details as

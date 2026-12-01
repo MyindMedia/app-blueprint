@@ -7,8 +7,11 @@
     checklist.py guard    <old> <new>       fail if an existing item was removed or its
                                             description / test_steps changed
     checklist.py merge    <file> <adds>     append new items, giving each a free ID
-    checklist.py trace    <file> <log>      fail if a requirement from discussion-log.json is
-                                            neither on the checklist nor closed with a reason
+    checklist.py trace    <file> <log>      fail if a decided or claimed requirement from
+                                            discussion-log.json is on no checklist item, or a closed
+                                            one has no reason. --strict also fails on entries still
+                                            waiting on the owner (described, suggested, open)
+    checklist.py link     <file> <log>      write feature IDs into the log from each item's origin
 
 Accepts a top-level array, or an object with a "features" array.
 Exit code 0 = clean, 1 = problems found, 2 = usage or unreadable file.
@@ -219,7 +222,47 @@ def guard(old_path: str, new_path: str) -> int:
     return 1 if problems else 0
 
 
+def origins(it) -> list:
+    o = it.get("origin")
+    if isinstance(o, str):
+        return [x.strip() for x in o.split(",") if x.strip()]
+    return [str(x) for x in o] if isinstance(o, list) else []
+
+
+def link(path: str, log_path: str) -> int:
+    """Fill each log entry's `features` from the checklist items whose `origin` names it."""
+    _, items = load(path)
+    try:
+        log_root = json.loads(Path(log_path).read_text())
+    except (FileNotFoundError, json.JSONDecodeError) as e:
+        print(f"{log_path}: {e}", file=sys.stderr)
+        return 2
+    log = log_root if isinstance(log_root, list) else (log_root.get("requirements") or log_root.get("entries") or [])
+    by_req = {}
+    for it in items:
+        if isinstance(it, dict):
+            for rid in origins(it):
+                by_req.setdefault(rid, []).append(it.get("id"))
+    known = {r.get("id") for r in log if isinstance(r, dict)}
+    changed = 0
+    for r in log:
+        if not isinstance(r, dict):
+            continue
+        merged = list(dict.fromkeys((r.get("features") or []) + by_req.get(r.get("id"), [])))
+        if merged != (r.get("features") or []):
+            r["features"] = merged
+            changed += 1
+    Path(log_path).write_text(json.dumps(log_root, indent=2, ensure_ascii=False) + "\n")
+    orphans = sorted(k for k in by_req if k not in known)
+    for k in orphans:
+        print(f"warn   items name origin {k}, which is not in the log: {', '.join(by_req[k])}")
+    print(f"{changed} log entries updated, {sum(1 for r in log if isinstance(r, dict) and r.get('features'))} of {len(log)} now linked")
+    return 0
+
+
 def merge(path: str, adds_path: str) -> int:
+    if not Path(path).exists():
+        Path(path).write_text("[]\n")
     root, items = load(path)
     _, adds = load(adds_path)
     used = {it.get("id") for it in items if isinstance(it, dict)}
@@ -267,11 +310,13 @@ def merge(path: str, adds_path: str) -> int:
     return 0
 
 
-REQ_STATES = {"decided", "suggested", "open", "declined", "superseded"}
+REQ_STATES = {"decided", "claimed", "described", "suggested", "open", "answered", "declined", "superseded"}
+MUST_BE_ON_LIST = {"decided", "claimed"}
+NEEDS_RESOLUTION = {"answered", "declined", "superseded"}
 GAP_STATUSES = {"missing", "stub", "unwired", "broken", "partial"}
 
 
-def trace(path: str, log_path: str) -> int:
+def trace(path: str, log_path: str, strict: bool = False) -> int:
     """Every requirement from meetings must be on the checklist or closed with a written reason."""
     _, items = load(path)
     by_id = {it.get("id"): it for it in items if isinstance(it, dict)}
@@ -307,9 +352,9 @@ def trace(path: str, log_path: str) -> int:
             errors.append(f"{label}: no source, so nobody can find where it was said")
         feats = r.get("features") or []
         resolution = str(r.get("resolution", "")).strip()
-        if state == "decided":
+        if state in MUST_BE_ON_LIST:
             if not feats:
-                errors.append(f"{label}: decided but on no checklist item: {str(r.get('statement', ''))[:80]}")
+                errors.append(f"{label}: {state} but on no checklist item: {str(r.get('statement', ''))[:80]}")
                 continue
             unknown = [f for f in feats if f not in by_id]
             if unknown:
@@ -327,11 +372,12 @@ def trace(path: str, log_path: str) -> int:
                 delivered += 1
             else:
                 attention.append(f"{label}: on the checklist, not checked against the code yet")
-        elif state in ("declined", "superseded"):
+        elif state in NEEDS_RESOLUTION:
             if not resolution:
                 errors.append(f"{label}: {state} with no resolution saying what was decided instead")
-        else:  # suggested, open
-            attention.append(f"{label}: {state}, needs the owner's decision: {str(r.get('statement', ''))[:80]}")
+        else:  # described, suggested, open: only the owner can settle these
+            line = f"{label}: {state}, waiting on the owner: {str(r.get('statement', ''))[:80]}"
+            (errors if strict else attention).append(line)
     for rid, n in seen.items():
         if n > 1:
             errors.append(f"{rid}: id used {n} times")
@@ -345,8 +391,12 @@ def trace(path: str, log_path: str) -> int:
 
 
 def main(argv: list) -> int:
+    strict = "--strict" in argv
+    argv = [a for a in argv if a != "--strict"]
     if len(argv) == 4 and argv[1] == "trace":
-        return trace(argv[2], argv[3])
+        return trace(argv[2], argv[3], strict)
+    if len(argv) == 4 and argv[1] == "link":
+        return link(argv[2], argv[3])
     if len(argv) == 3 and argv[1] == "validate":
         return validate(argv[2])
     if len(argv) == 3 and argv[1] == "summary":
