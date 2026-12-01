@@ -7,6 +7,8 @@
     checklist.py guard    <old> <new>       fail if an existing item was removed or its
                                             description / test_steps changed
     checklist.py merge    <file> <adds>     append new items, giving each a free ID
+    checklist.py trace    <file> <log>      fail if a requirement from discussion-log.json is
+                                            neither on the checklist nor closed with a reason
 
 Accepts a top-level array, or an object with a "features" array.
 Exit code 0 = clean, 1 = problems found, 2 = usage or unreadable file.
@@ -254,7 +256,86 @@ def merge(path: str, adds_path: str) -> int:
     return 0
 
 
+REQ_STATES = {"decided", "suggested", "open", "declined", "superseded"}
+GAP_STATUSES = {"missing", "stub", "unwired", "broken", "partial"}
+
+
+def trace(path: str, log_path: str) -> int:
+    """Every requirement from meetings must be on the checklist or closed with a written reason."""
+    _, items = load(path)
+    by_id = {it.get("id"): it for it in items if isinstance(it, dict)}
+    try:
+        log = json.loads(Path(log_path).read_text())
+    except FileNotFoundError:
+        print(f"{log_path}: not found", file=sys.stderr)
+        return 2
+    except json.JSONDecodeError as e:
+        print(f"{log_path}: not valid JSON ({e})", file=sys.stderr)
+        return 2
+    if isinstance(log, dict):
+        log = log.get("requirements") or log.get("entries") or []
+    errors, attention = [], []
+    seen = Counter()
+    counts = Counter()
+    delivered = 0
+    for i, r in enumerate(log):
+        if not isinstance(r, dict):
+            errors.append(f"entry #{i + 1}: not an object")
+            continue
+        rid = r.get("id") or f"entry #{i + 1}"
+        seen[rid] += 1
+        state = r.get("state")
+        counts[state] += 1
+        label = f"{rid} ({r.get('date', '?')}, {r.get('source', '?')})"
+        if state not in REQ_STATES:
+            errors.append(f"{label}: state '{state}' not in {sorted(REQ_STATES)}")
+            continue
+        if not str(r.get("statement", "")).strip():
+            errors.append(f"{label}: no statement")
+        if not str(r.get("source", "")).strip():
+            errors.append(f"{label}: no source, so nobody can find where it was said")
+        feats = r.get("features") or []
+        resolution = str(r.get("resolution", "")).strip()
+        if state == "decided":
+            if not feats:
+                errors.append(f"{label}: decided but on no checklist item: {str(r.get('statement', ''))[:80]}")
+                continue
+            unknown = [f for f in feats if f not in by_id]
+            if unknown:
+                errors.append(f"{label}: links to checklist ids that do not exist: {', '.join(unknown)}")
+                continue
+            linked = [by_id[f] for f in feats]
+            gaps = [f"{it.get('id')} [{it.get('status')}]" for it in linked if it.get("status") in GAP_STATUSES]
+            all_there = all(it.get("status") == "pass" or (it.get("status") == "untested" and str(it.get("evidence", "")).strip())
+                            for it in linked)
+            if r.get("delivered") is True and gaps:
+                errors.append(f"{label}: marked delivered but has gaps: {', '.join(gaps)}")
+            elif gaps:
+                attention.append(f"{label}: not delivered yet: {', '.join(gaps)}")
+            elif all_there:
+                delivered += 1
+            else:
+                attention.append(f"{label}: on the checklist, not checked against the code yet")
+        elif state in ("declined", "superseded"):
+            if not resolution:
+                errors.append(f"{label}: {state} with no resolution saying what was decided instead")
+        else:  # suggested, open
+            attention.append(f"{label}: {state}, needs the owner's decision: {str(r.get('statement', ''))[:80]}")
+    for rid, n in seen.items():
+        if n > 1:
+            errors.append(f"{rid}: id used {n} times")
+    for a in attention:
+        print(f"open   {a}")
+    for e in errors:
+        print(f"ERROR  {e}")
+    print(f"{len(log)} requirements: " + ", ".join(f"{counts[s]} {s}" for s in sorted(REQ_STATES) if counts[s])
+          + f". {delivered} delivered, {len(attention)} need attention, {len(errors)} unaccounted for.")
+    return 1 if errors else 0
+
+
 def main(argv: list) -> int:
+    if len(argv) == 4 and argv[1] == "trace":
+        return trace(argv[2], argv[3])
     if len(argv) == 3 and argv[1] == "validate":
         return validate(argv[2])
     if len(argv) == 3 and argv[1] == "summary":

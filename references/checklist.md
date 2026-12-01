@@ -47,7 +47,9 @@ A JSON array at the repo root. One object per feature.
 | `flow` | `F-NN` or `""` | The flow in `PRD.md` this belongs to |
 | `description` | one sentence | States behavior a user could observe, not an implementation |
 | `test_steps` | array of strings | See below |
-| `source` | interview, founder, market, ux, ui, dev, catalog, product-type, industry, blind-pass, audit | Where the item came from |
+| `source` | interview, meeting, founder, market, ux, ui, dev, catalog, product-type, industry, blind-pass, audit | Where the item came from |
+| `origin` | `REQ-NNN` | Items that came from a meeting: the discussion-log entry behind them. Leave it out otherwise |
+| `supersedes` | a checklist ID | When a later decision replaces an approved item: the new item names the old one, and the old one drops to priority 3 |
 | `passes` | true / false | true only with evidence |
 | `status` | untested, pass, missing, stub, unwired, broken, partial, unchecked | Set in check and validate mode; see `validate.md` |
 | `severity` | blocker, major, minor | Validate mode, on items with a gap. Leave it out otherwise |
@@ -95,6 +97,7 @@ Written for an agent that has never seen the app and will follow them literally.
 python3 <skill>/scripts/checklist.py validate feature_list.json     # schema, duplicate IDs, weak steps
 python3 <skill>/scripts/checklist.py summary feature_list.json      # counts by area, kind, priority, status
 python3 <skill>/scripts/checklist.py coverage feature_list.json     # per area: how many are there, partly there, or absent
+python3 <skill>/scripts/checklist.py trace feature_list.json docs/blueprint/discussion-log.json   # fails if a meeting requirement is on no item and not closed
 python3 <skill>/scripts/checklist.py guard old.json feature_list.json   # fails if an approved item was altered or removed
 python3 <skill>/scripts/checklist.py merge feature_list.json additions.json   # append new items, assign free IDs
 ```
