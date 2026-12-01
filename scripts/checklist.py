@@ -112,6 +112,9 @@ def validate(path: str) -> int:
     p1 = sum(1 for it in items if isinstance(it, dict) and it.get("priority") == 1)
     if total >= 12 and p1 / total > 0.4:
         warnings.append(f"{p1} of {total} items are priority 1; the cut line is probably not drawn")
+    if total > 300:
+        warnings.append(f"{total} items: too many to work through one at a time. Fold low-risk states and "
+                        f"variants into their parent item's test steps (see references/checklist.md)")
     edge = sum(1 for it in items if isinstance(it, dict) and it.get("kind") == "edge")
     if total >= 12 and edge == 0:
         warnings.append("no 'edge' items: unhappy paths are not on the list")

@@ -137,6 +137,16 @@ through the repo host's CLI. "What Jordan added this week" becomes an author and
 If intake has not been run on the relevant meetings, run it first: without the log there is nothing
 to check the change against.
 
+**Large changes.** A blind read of the whole diff works up to roughly fifty files. Past that
+("everything since the October meeting", a long-lived branch), do not skim a huge diff and call it
+read. Split it:
+1. From `git diff --stat`, group the changed files into areas (auth, billing, a named feature).
+2. Give the blind reader the areas the in-scope requirements could live in, plus anything touching
+   sign-in, permissions, money or data migration. One reader per area if it can run in parallel.
+3. Tell it which areas it was not given, and say so in the report under "Not reviewed".
+For a requirement that predates the range, the question is simply whether the current code honors
+it; note whether the code that does so was added in this range or was already there.
+
 ### 2. Pick the requirements in scope
 Every log entry that is `decided` and not `delivered` and touches the areas this change touches,
 plus any the owner names, plus anything the branch name, pull request description or commit

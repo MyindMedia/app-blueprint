@@ -60,8 +60,13 @@ commonly read; keep them present and keep their meaning.
 
 ## Writing items
 
-- **One observable behavior per item.** "User can manage projects" is five items (create, list,
-  view, edit, delete), each with its own steps. If the description needs "and", split it.
+- **One capability per item, sized like something a person would name.** "User can manage projects"
+  is five items (create, list, view, edit, delete). But "create a project" is one item whose steps
+  cover the form, its validation and where you land; it is not one item per field or per message.
+- **Keep the list finishable.** A small app lands between roughly 80 and 200 items. Each is a
+  build-and-test unit worked one at a time; a list of 600 does not get finished, which defeats the
+  point. Fold low-risk states and variants into the parent item's steps. `checklist.py validate`
+  warns past 300.
 - **Describe behavior, not code.** "Deleting a project asks for confirmation and removes its files"
   not "call `deleteProject` mutation".
 - **Small things get their own item.** The empty state, the disabled submit button, the redirect
@@ -82,7 +87,8 @@ Written for an agent that has never seen the app and will follow them literally.
 - End on something observable. If the last step is an action, the test proves nothing.
 - Include the negative when the risk is high: "Sign in as other@test.local, open the same URL,
   expect a not-found or no-access screen".
-- Three to eight steps. Longer means the item should be split.
+- Three to ten steps. Longer means the item should be split; one or two means it is probably a
+  step of something else.
 
 ## Rules after approval
 
