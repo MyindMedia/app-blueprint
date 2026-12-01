@@ -1,0 +1,77 @@
+{
+  "about": "Regex leads used by scripts/scan.py to estimate which completeness-catalog items an existing codebase already has. A hit means 'something like this exists, open the file'. No hit means 'probably missing, confirm by search'. Neither is a verdict.",
+  "signals": {
+    "auth": "@clerk|clerk|next-auth|@auth/|supabase\\.auth|firebase/auth|getUserIdentity|useUser\\(|signIn",
+    "teams": "orgId|org_id|teamId|team_id|workspaceId|workspace_id|OrganizationSwitcher|useOrganization|orgRole|membership|invitation|inviteMember|requireRole|hasRole|isAdmin",
+    "uploads": "type=[\"']file[\"']|generateUploadUrl|presign|PutObject|dropzone|new FormData",
+    "email": "resend|sendgrid|postmark|nodemailer|sendEmail",
+    "payments": "stripe|revenuecat|paddle|lemonsqueezy",
+    "ai": "anthropic|openai|@ai-sdk|generateText|streamText|chat\\.completions"
+  },
+  "checks": [
+    {"section": "1 Accounts", "needs": "auth", "item": "Sign-out control", "pattern": "signOut|SignOutButton|sign[ -]?out|log[ -]?out"},
+    {"section": "1 Accounts", "needs": "auth", "item": "Account recovery (reset, magic link or code)", "pattern": "forgot[ -]?password|reset[ -]?password|resetPassword|magic[ -]?link|email_code|emailCode|<SignIn\\b"},
+    {"section": "1 Accounts", "needs": "auth", "item": "Protected routes / auth guard", "pattern": "clerkMiddleware|authMiddleware|auth\\(\\)\\.protect|auth\\.protect|RequireAuth|redirectToSignIn|<SignedIn|<Authenticated|getUserIdentity|getServerSession"},
+    {"section": "1 Accounts", "needs": "auth", "item": "Return to the intended page after sign-in", "pattern": "redirect_url|redirectUrl|returnTo|callbackUrl|fallbackRedirectUrl|forceRedirectUrl|returnBackUrl|[?&]next="},
+    {"section": "1 Accounts", "needs": "auth", "item": "User record created or synced in the app database", "pattern": "upsertUser|storeUser|createUser|ensureUser|getOrCreateUser|user\\.created|users?\\.(create|upsert|store|sync)"},
+    {"section": "1 Accounts", "needs": "auth", "item": "Account deletion", "pattern": "delete[ -]?account|deleteAccount|deleteUser|user\\.deleted|close[ -]?account"},
+    {"section": "1 Accounts", "needs": "auth", "item": "Profile / change email", "pattern": "UserProfile|UserButton|updateProfile|change[ -]?email|update[ -]?email"},
+
+    {"section": "2 Roles and teams", "needs": "teams", "item": "Role checked in server code", "pattern": "hasRole|requireRole|checkRole|requireAdmin|isAdmin|orgRole|has\\(\\{\\s*role|role\\s*[!=]==?"},
+    {"section": "2 Roles and teams", "needs": "teams", "item": "Invite flow", "pattern": "invit"},
+    {"section": "2 Roles and teams", "needs": "teams", "item": "Remove member / change role / leave", "pattern": "removeMember|remove[ -]?member|updateRole|changeRole|leave[ -]?(team|org|workspace)"},
+
+    {"section": "3-4 Entities and forms", "needs": null, "item": "Delete confirmation or undo", "pattern": "confirm\\(|AlertDialog|ConfirmDialog|are you sure|onUndo|undo(Delete|Remove)|>\\s*Undo\\s*<"},
+    {"section": "3-4 Entities and forms", "needs": null, "item": "Form validation", "pattern": "\\bzod\\b|\\byup\\b|valibot|react-hook-form|aria-invalid|setError\\(|\\bvalidate\\w*\\("},
+    {"section": "3-4 Entities and forms", "needs": null, "item": "Submit shows progress / blocks a double submit", "pattern": "isSubmitting|isPending|disabled=\\{[^}]*(loading|pending|submitting|busy|saving)"},
+    {"section": "3-4 Entities and forms", "needs": null, "item": "Save feedback (toast or message)", "pattern": "toast\\(|toast\\.|useToast|Toaster|Snackbar|sonner"},
+    {"section": "3-4 Entities and forms", "needs": null, "item": "Unsaved-changes guard or autosave", "pattern": "beforeunload|isDirty|unsaved|autosave"},
+
+    {"section": "5 Lists", "needs": null, "item": "Empty state", "pattern": "empty[ -]?state|EmptyState|no \\w+ yet|nothing here|No results"},
+    {"section": "5 Lists", "needs": null, "item": "Loading state", "pattern": "Skeleton|Spinner|isLoading|=== undefined|<Suspense"},
+    {"section": "5 Lists", "needs": null, "item": "Pagination or load more", "pattern": "paginat|usePaginatedQuery|loadMore|useInfinite|continueCursor|nextCursor"},
+    {"section": "5 Lists", "needs": null, "item": "Search, filter or sort", "pattern": "setSearch|setQuery|setFilter|setSort|sortBy|placeholder=[\"'][^\"']*[Ss]earch|withSearchIndex"},
+
+    {"section": "6 Files and media", "needs": "uploads", "item": "Direct-to-storage upload (presigned)", "pattern": "presign|getSignedUrl|generateUploadUrl|PutObjectCommand|uploadUrl|createPresignedPost"},
+    {"section": "6 Files and media", "needs": "uploads", "item": "File type or size limit", "pattern": "accept=|maxSize|MAX_\\w*(SIZE|BYTES)|file\\.size|too large|allowedTypes|file\\.type"},
+    {"section": "6 Files and media", "needs": "uploads", "item": "Upload progress", "pattern": "onUploadProgress|upload\\.onprogress|setProgress|uploadProgress"},
+    {"section": "6 Files and media", "needs": "uploads", "item": "Stored object deleted with its record", "pattern": "DeleteObjectCommand|deleteObject|storage\\.delete|deleteFile|\\.remove\\(\\["},
+    {"section": "6 Files and media", "needs": "uploads", "item": "Private read through a signed URL", "pattern": "GetObjectCommand|getSignedUrl|createSignedUrl|storage\\.getUrl"},
+
+    {"section": "7 Email and notifications", "needs": "email", "item": "Email sent from server code", "pattern": "emails\\.send|sendEmail|sgMail|transporter\\.sendMail|postmark"},
+    {"section": "7 Email and notifications", "needs": "email", "item": "From address configured", "pattern": "EMAIL_FROM|FROM_EMAIL|\\w+_FROM\\b"},
+    {"section": "7 Email and notifications", "needs": "email", "item": "Unsubscribe or notification preferences", "pattern": "unsubscribe|email[ -]?preferences|notification[ -]?(settings|preferences)"},
+    {"section": "7 Email and notifications", "needs": "email", "item": "Bounce or send-failure handling", "pattern": "bounce|email\\.failed|complain"},
+
+    {"section": "8 Payments", "needs": "payments", "item": "Webhook with signature verification", "pattern": "constructEvent|webhooks\\.construct|stripe-signature|verifyWebhook"},
+    {"section": "8 Payments", "needs": "payments", "item": "Webhook safe to receive twice", "pattern": "idempot|event\\.id|processedEvents|already (processed|paid|fulfilled)|alreadyPaid|status\\s*[!=]==?\\s*[\"']paid[\"']"},
+    {"section": "8 Payments", "needs": "payments", "item": "Failed, declined or expired payment handled", "pattern": "payment_failed|past_due|declined|payment[ -]failed|expired"},
+    {"section": "8 Payments", "needs": "payments", "item": "Success and cancel return pages", "pattern": "success_url|cancel_url|return_url"},
+    {"section": "8 Payments", "needs": "payments", "item": "Billing management (portal, update card, cancel)", "pattern": "billingPortal|billing_portal|customer[ -]?portal|manage[ -]?(billing|subscription)|update[ -]?payment"},
+    {"section": "8 Payments", "needs": "payments", "item": "Refund path", "pattern": "refunds\\.create|charge\\.refunded|refundOrder|createRefund|issueRefund|status\\s*[!=:]==?\\s*[\"']refunded[\"']"},
+    {"section": "8 Payments", "needs": "payments", "item": "Receipt or invoice", "pattern": "receipt|invoice"},
+
+    {"section": "9-10 Settings and first run", "needs": "auth", "item": "Settings screen", "pattern": "/settings|SettingsPage|SettingsLayout"},
+    {"section": "9-10 Settings and first run", "needs": "auth", "item": "Onboarding / first-run path", "pattern": "onboard|getting[ -]?started|first[ -]?run|welcome"},
+
+    {"section": "11 Navigation and shell", "needs": null, "item": "Offline or cannot-reach-server state", "pattern": "navigator\\.onLine|offline|connection lost|reconnect"},
+    {"section": "11 Navigation and shell", "needs": null, "item": "Page titles / metadata", "pattern": "generateMetadata|export const metadata|<title|useTitle|document\\.title"},
+
+    {"section": "14 Admin and operations", "needs": null, "item": "Admin view", "pattern": "/admin|AdminLayout|AdminPage|requireAdmin"},
+    {"section": "14 Admin and operations", "needs": null, "item": "Seed data or test accounts", "pattern": "\\bseed\\w*\\(|\\bseed(Data|Users|Db)\\b|fixtures?/|@test\\.local"},
+    {"section": "14 Admin and operations", "needs": null, "item": "Error monitoring", "pattern": "sentry|bugsnag|logrocket|datadog|captureException"},
+    {"section": "14 Admin and operations", "needs": null, "item": "Rate limiting", "pattern": "rate[ -]?limit|ratelimit|RateLimiter|throttle"},
+
+    {"section": "15 Trust and legal", "needs": null, "item": "Privacy policy", "pattern": "privacy", "route": "privacy", "copy_ok": true},
+    {"section": "15 Trust and legal", "needs": null, "item": "Terms", "pattern": "terms of (service|use)|/terms", "route": "terms", "copy_ok": true},
+    {"section": "15 Trust and legal", "needs": null, "item": "Cookie or tracking consent", "pattern": "cookie[ -]?consent|CookieBanner|cookie banner|consent"},
+    {"section": "15 Trust and legal", "needs": null, "item": "Contact or support path", "pattern": "/contact|support@|mailto:|/support|/help", "route": "contact|support|help", "copy_ok": true},
+
+    {"section": "17 AI features", "needs": "ai", "item": "Streaming or progress while waiting", "pattern": "stream|isGenerating|isStreaming"},
+    {"section": "17 AI features", "needs": "ai", "item": "Usage limit or cost ceiling", "pattern": "max_tokens|maxTokens|quota|usage[ -]?limit|rate[ -]?limit|credits"},
+    {"section": "17 AI features", "needs": "ai", "item": "Failure, timeout or refusal state", "pattern": "timeout|AbortController|refus|try again|failed to generate"},
+
+    {"section": "18 Launch readiness", "needs": null, "item": "Social share image", "pattern": "og:image|openGraph|opengraph-image|twitter:card|twitter-image"},
+    {"section": "18 Launch readiness", "needs": null, "item": "Analytics", "pattern": "gtag|plausible|posthog|umami|fathom"}
+  ]
+}

@@ -1,0 +1,75 @@
+# app-blueprint
+
+A Claude Code skill that plans a new app, or audits an existing one, so no feature, small function
+or flow step gets missed.
+
+Agent-built apps rarely fail on the headline features. They fail on the things nobody wrote down:
+the password reset, the empty state, what happens after Save, the backend function no screen calls,
+the confirmation email the page promises and the code never sends. This skill writes those down
+before the build and finds them after it.
+
+## Three modes
+
+| Command | What it does | Result |
+|---|---|---|
+| `/app-blueprint new` | Interviews you in short rounds, grills the idea and the feature list, confirms your stack, runs five specialists (market research, idea validation, UX flows, UI design, dev architecture) and a blind reviewer that never sees the draft | `docs/blueprint/PRD.md`, `TECHNICAL.md`, `DESIGN.md` and a root `feature_list.json`. Stops for approval. Builds nothing |
+| `/app-blueprint check <path>` | Point it at any project. A static read of which checklist features are already there | `docs/blueprint/coverage.md`: each item present, partial, stub, unwired or absent, with file and line |
+| `/app-blueprint validate <path>` | Full audit: static scan, a blind auditor that is not told what the app is for, a live flow walk when the app can run | `docs/blueprint/gap-report.md` and an updated `feature_list.json`. Reports, then asks what to fix |
+
+## Install
+
+```bash
+git clone https://github.com/MyindMedia/app-blueprint ~/.claude/skills/app-blueprint
+```
+
+Python 3, standard library only (tested on 3.14). No other dependencies.
+
+## Your default stack
+
+The stack question is one click after the first run:
+
+```bash
+python3 ~/.claude/skills/app-blueprint/scripts/stack.py presets
+python3 ~/.claude/skills/app-blueprint/scripts/stack.py use convex
+python3 ~/.claude/skills/app-blueprint/scripts/stack.py set payments=Stripe
+```
+
+Presets: `convex` (Convex, Cloudflare R2, Clerk, Resend, Netlify), `supabase`, `firebase`,
+`native-ios`. Any layer can be any product. The saved default lives in
+`~/.config/app-blueprint/stack.json`, outside the skill, so updating the skill never wipes it.
+
+## What is inside
+
+```
+SKILL.md                              the three modes
+agents/                               nine specialist briefs (five planners, two blind reviewers, QA, flow walker)
+references/completeness-catalog.md    19 sections of things apps keep missing: the core of the skill
+references/product-types.md           what users expect by product type (11) and industry (10)
+references/viability.md               grilling the idea and the feature cut line
+references/flow-rules.md              ten rules every user flow must satisfy
+references/stacks.md                  what each stack choice forces you to build
+references/checklist.md               the feature_list.json format and how to write test steps
+references/validate.md                check and validate procedures, statuses, report templates
+scripts/stack.py                      saved default stack
+scripts/checklist.py                  validate, summarize, guard and merge feature_list.json
+scripts/scan.py                       static scan: dead links, orphan routes, unwired Convex functions, stub markers, catalog coverage
+assets/                               stack presets, catalog signals, document templates
+```
+
+## Works with
+
+- **Build harnesses.** `feature_list.json` uses `id`, `priority`, `description`, `test_steps`,
+  `passes`, the fields one-feature-at-a-time build loops read. The list is append-only after
+  approval; `checklist.py guard` fails if an approved item's description or test steps changed.
+- **Founder pack.** If `founder-board`, `founder-competitors`, `founder-consumer`, `founder-pricing`
+  and `founder-offer` are installed, the viability gate runs them and reads their `founder/` files
+  into the PRD. Without them it runs a shorter built-in version.
+- **House design and compliance rules.** The UI specialist follows whatever design skills and rules
+  the session has. Regulated data is flagged for review; this skill is not legal advice.
+
+## Limits
+
+- `scan.py` maps Next.js (app and pages routers), React Router routes and Convex functions. On other
+  stacks it still reports stub markers and catalog coverage, and says what it could not map.
+- The scan is pattern matching. Every line is a lead to confirm by opening the file.
+- Check mode says what is present, never that it works. Only a live flow walk earns `pass`.

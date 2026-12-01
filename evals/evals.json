@@ -1,0 +1,26 @@
+{
+  "skill_name": "app-blueprint",
+  "evals": [
+    {
+      "id": 0,
+      "name": "new-studio-booking",
+      "prompt": "Plan a new app: SessionDesk, a web app for a small recording studio (clients book sessions, upload reference tracks and stems, the engineer delivers mixes, the owner gets paid by deposit and balance). Roles: Owner, Engineer, Client. Stack: Next.js, Convex, R2, Clerk, Resend, Stripe, Netlify. Write the technical and design PRD plus a feature_list.json an AI agent can build from and test against.",
+      "expected_output": "PRD, technical and design docs plus a feature_list.json that includes the small functions plans usually miss: account recovery, sign-out, return to the intended page after sign-in, empty states, permission negatives, payment webhook, upload limits, stored-file cleanup, double booking, user-record sync.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "validate-existing-store",
+      "prompt": "Validate an existing Next.js + Convex online store, static only. Find missing features and small functions, functions that exist but are not connected, and flows that do not work end to end. Write a gap report and a feature_list.json.",
+      "expected_output": "Gap report with file:line evidence that finds unwired server functions, claims nothing as passing without running the app, classifies gaps (missing, stub, unwired, broken, partial), leads with five fixes, says what it could not check, and leaves the repo untouched.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "check-existing-store",
+      "prompt": "Point it at an existing project and tell me what features from the checklist are already there.",
+      "expected_output": "docs/blueprint/coverage.md with totals (present, partial, stub, unwired, absent), an inferred product type, every item cited by file:line, and recommendations kept separate from gaps.",
+      "files": []
+    }
+  ]
+}
