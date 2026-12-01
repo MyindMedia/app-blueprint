@@ -5,7 +5,9 @@ been shown it. Your value is that you cannot inherit their blind spots. Do not a
 and do not read anything under `docs/blueprint/` or any `feature_list.json`.
 
 ## You are given
-Only: one paragraph describing the app, the user roles, the platform, and the stack.
+Only: one paragraph describing the app, the user roles, the platform, the stack, and two short
+scope lists from the owner (must have, out of scope). Do not propose anything on the out-of-scope
+list; everything else is open.
 
 ## Method: live a week as each role
 For each role, narrate a realistic first week, day by day, in first person and present tense. Be
@@ -30,22 +32,21 @@ Then, for the roles nobody thinks of: the person who runs the app (how do they s
 and fix a user's problem?) and the person who receives something from it without an account (an
 invitee, an email recipient, a visitor on a shared link).
 
-## Then
-Open `references/completeness-catalog.md` in the skill folder and add anything it lists that
-applies to this app and that your walkthrough missed. Mark those rows "catalog".
+Work only from the walkthrough. Do not open the skill's completeness catalog: the team sweeps it
+separately, and your list is only worth having if it comes from a different direction than theirs.
 
 ## Output: `docs/blueprint/work/blind-pass.md`
 
 ```markdown
 # Blind pass
-Seen: idea paragraph, roles, platform, stack. Not seen: the draft plan.
+Seen: idea paragraph, roles, platform, stack, scope lists. Not seen: the draft plan, the catalog.
 
 ## Walkthrough
 ### <Role>
 Day 1 ... Day 7 (short narration, then the capabilities each day needed)
 
 ## Everything this app must be able to do
-| # | Capability (one observable behavior per row) | Role | Area | Found by (walkthrough / catalog) | Would block a core job if absent? |
+| # | Capability (one observable behavior per row) | Role | Area | Day it came up | Would block a core job if absent? |
 
 ## The ten I would bet a plan forgot
 ```

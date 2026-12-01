@@ -229,6 +229,12 @@ def merge(path: str, adds_path: str) -> int:
         if m:
             highest[m.group(1)] = max(highest[m.group(1)], int(m.group(2)))
     descriptions = {str(it.get("description", "")).strip().lower() for it in items if isinstance(it, dict)}
+    by_area = {}
+    for it in items:
+        m = ID_RE.match(str(it.get("id", ""))) if isinstance(it, dict) else None
+        if m:
+            by_area.setdefault(str(it.get("area", "misc")), Counter())[m.group(1)] += 1
+    area_prefix = {a: c.most_common(1)[0][0] for a, c in by_area.items()}
     appended = skipped = 0
     for it in adds:
         if not isinstance(it, dict):
@@ -241,7 +247,9 @@ def merge(path: str, adds_path: str) -> int:
         if m:
             prefix = m.group(1)
         if not prefix:
-            prefix = re.sub(r"[^A-Z0-9]", "", str(it.get("area", "misc")).upper())[:8] or "MISC"
+            # reuse the prefix this area already has in the list (bookings -> BOOK), else derive one
+            area = str(it.get("area", "misc"))
+            prefix = area_prefix.get(area) or re.sub(r"[^A-Z0-9]", "", area.upper())[:8] or "MISC"
         if it.get("id") in used or not m:
             highest[prefix] += 1
             it["id"] = f"{prefix}-{highest[prefix]:03d}"

@@ -21,6 +21,9 @@ nobody built. This skill writes those down before the build and finds them after
 | `/app-blueprint new` | Interviews you in short rounds, grills the idea and the feature list, confirms your stack, runs five specialists (market research, idea validation, UX flows, UI design, dev architecture) and a blind reviewer that never sees the draft | `docs/blueprint/PRD.md`, `TECHNICAL.md`, `DESIGN.md` and a root `feature_list.json`. Stops for approval. Builds nothing |
 | `/app-blueprint check <path>` | Point it at any project. A static read of which checklist features are already there | `docs/blueprint/coverage.md`: each item present, partial, stub, unwired or absent, with file and line |
 | `/app-blueprint validate <path>` | Full audit: static scan, a blind auditor that is not told what the app is for, a live flow walk when the app can run | `docs/blueprint/gap-report.md` and an updated `feature_list.json`. Reports, then asks what to fix |
+| `/app-blueprint fix` | Works through the open findings from the latest report, one at a time, on a new branch. One agent fixes, a different agent verifies by running the test steps without seeing the fixer's summary. Risky fixes (sign-in, permissions, payments, data, deploy) wait for your yes | `docs/blueprint/fix-report.md` and a branch to review. Never pushes, merges or deploys |
+
+"Validate and fix" or "review and fix" runs the two back to back.
 
 ## Install
 
@@ -47,9 +50,10 @@ Presets: `convex` (Convex, Cloudflare R2, Clerk, Resend, Netlify), `supabase`, `
 ## What is inside
 
 ```
-SKILL.md                              the five modes
-agents/                               eleven briefs (five planners, three blind reviewers, notes extractor, QA, flow walker)
+SKILL.md                              the six modes
+agents/                               thirteen briefs (five planners, three blind reviewers, notes extractor, QA, flow walker, fixer, fix verifier)
 references/team-sync.md               meeting notes to requirements, and reviewing a teammate's change
+references/fix-loop.md                the automatic fix and verify loop, and its limits
 references/completeness-catalog.md    19 sections of things apps keep missing: the core of the skill
 references/product-types.md           what users expect by product type (11) and industry (10)
 references/viability.md               grilling the idea and the feature cut line

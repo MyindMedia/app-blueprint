@@ -47,7 +47,7 @@ House rules followed: <list | none found>
 ## Screen inventory
 | Screen | Purpose | Primary action | Secondary actions | Data shown |
 ## States
-| Screen | Loading | Empty | Populated | Error | No permission | Offline / stale |
+| Screen | Loading | Empty | Populated | Partial (some data failed) | Error | No permission | Offline / stale |
 ## Components
 | Component | Used on | Notes |
 ## Phone and platform behavior

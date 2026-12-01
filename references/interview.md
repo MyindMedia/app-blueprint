@@ -46,8 +46,10 @@ Any health, financial, children's, or other regulated data. Which emails or noti
 **Round 5: shape and constraints.** Design direction (an existing brand, a reference app or site,
 or "you choose"). Deadline or launch event. Anything that must integrate. Anything that must not happen.
 
-Skip a round the folder already answers. Stop early if the app is small. Never exceed five rounds;
-remaining unknowns go to **Open questions** in `PRD.md` with your default answer next to each.
+Skip a round the folder already answers. Stop early if the app is small. Never exceed five interview
+rounds; remaining unknowns go to **Open questions** in `PRD.md` with your default answer next to each.
+The viability gate and the feature cut line add up to three more rounds later in the run, so the
+owner answers about eight in total. If you are heading past that, combine questions or assume.
 
 ## Short interview (validate mode, no blueprint yet)
 

@@ -9,6 +9,13 @@ Skip it only when the owner says the idea is not in question: a client build wit
 an internal tool replacing a known process, a rebuild of something already selling. Say that you
 skipped it and why.
 
+**When it runs.** Part A (the idea) comes after interview round 2 and before the stack question.
+Part B (the features) comes after the idea-validation specialist has drawn its cut line.
+
+**If the owner is not available,** do not stall and do not start the founder pack unattended (the
+buyer panel spawns many agents). Run the one-round version of part A yourself, mark the review
+"unconfirmed by the owner", record part B's cut line as proposed, and carry on.
+
 ## Two parts
 
 **A. Is the business idea viable?** (the founder pack, when it is installed)

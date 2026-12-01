@@ -69,9 +69,17 @@ commonly read; keep them present and keep their meaning.
   warns past 300.
 - **Describe behavior, not code.** "Deleting a project asks for confirmation and removes its files"
   not "call `deleteProject` mutation".
-- **Small things get their own item.** The empty state, the disabled submit button, the redirect
-  after sign-in. If it only lives inside a bigger item's steps it will be the step that gets skipped.
-- **Unhappy paths are items.** At least one `edge` item per flow.
+- **The commonly missed small functions always get their own item**, because a step buried in a
+  bigger item is the step that gets skipped: account recovery, sign-out, return to the intended
+  page after sign-in, the first-time empty state of the main screens, delete confirmation,
+  double-submit protection, stored-file cleanup, payment confirmed by webhook, another user's data
+  refused. Everything else that is small (a loading state, one validation message, a disabled
+  button) is a **step** in its parent item. That is the whole rule for what to fold and what to keep.
+- **Unhappy paths that behave differently are items.** At least one `edge` item per flow.
+- **Behavior with no screen** (a webhook delivered twice, a scheduled job, a signed link refused)
+  still gets an item. Its steps may call the endpoint or use a development tool, as long as each
+  check lands on something observable: a row, a status on screen, a response code. Name the tool
+  in `TECHNICAL.md` under Test fixtures so the step can be run.
 - **Priority 1 should be short.** If more than about a third of the list is priority 1, the cut
   line has not been drawn.
 

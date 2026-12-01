@@ -10,7 +10,7 @@ Feeling, type approach, one accent, density, what it must not look like. Five li
 
 ## 3. States
 Write "n/a: <reason>" where a state cannot occur. No blank cells.
-| Screen | Loading | Empty | Populated | Error | No permission | Offline / stale |
+| Screen | Loading | Empty | Populated | Partial (some data failed) | Error | No permission | Offline / stale |
 
 ## 4. Navigation map
 | From | Control | To |

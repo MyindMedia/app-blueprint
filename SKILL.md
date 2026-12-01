@@ -1,6 +1,6 @@
 ---
 name: app-blueprint
-description: Plan a new app or audit an existing one so no feature, small function or flow step gets missed. NEW mode interviews the user, grills the idea and the feature list for viability (using the founder-pack skills when installed), lets them reuse or change a saved default stack (database, file storage, auth, email, payments, hosting), runs specialist passes (market research, idea and feature validation, UX flows, UI design, dev architecture), recommends features by product type and industry, and writes a product + technical + design PRD plus a feature_list.json checklist an AI agent builds from and tests against. CHECK mode is pointed at any project folder and reports which checklist features are already there, with file and line. VALIDATE mode takes a blind pass over an existing app (the code and the running app), walks every flow, and reports what is missing, stubbed, unwired or broken. INTAKE mode turns meeting notes, transcripts and team discussions into tracked requirements so nothing said in a meeting is forgotten. REVIEW mode checks a teammate's branch, pull request or recent changes against what was discussed and decided, and reports what was missed, built differently, or left without its small functions. Use this whenever the user wants to start, plan, scope or spec an app, describes something they want to build, asks for a PRD, technical spec, design spec, feature list or build checklist, asks "what are we missing", "what features does this project have", "is this app complete", "audit / validate / QA / check this app", "check the flows", "is this idea viable", "what should an app like this have", shares meeting notes or a transcript about an app, says "we discussed", "in the meeting we said", "did we miss anything", "check what my teammate added", "review this branch against the notes", says features or small functions keep getting missed, or starts work on an app that has no blueprint yet, even if they never say "PRD".
+description: Plan a new app or audit an existing one so no feature, small function or flow step gets missed. NEW mode interviews the user, grills the idea and the feature list for viability (using the founder-pack skills when installed), lets them reuse or change a saved default stack (database, file storage, auth, email, payments, hosting), runs specialist passes (market research, idea and feature validation, UX flows, UI design, dev architecture), recommends features by product type and industry, and writes a product + technical + design PRD plus a feature_list.json checklist an AI agent builds from and tests against. CHECK mode is pointed at any project folder and reports which checklist features are already there, with file and line. VALIDATE mode takes a blind pass over an existing app (the code and the running app), walks every flow, and reports what is missing, stubbed, unwired or broken. INTAKE mode turns meeting notes, transcripts and team discussions into tracked requirements so nothing said in a meeting is forgotten. REVIEW mode checks a teammate's branch, pull request or recent changes against what was discussed and decided, and reports what was missed, built differently, or left without its small functions. FIX mode, only when asked, works through the findings automatically on a branch: one agent fixes, another verifies, risky fixes wait for approval. Use this whenever the user wants to start, plan, scope or spec an app, describes something they want to build, asks for a PRD, technical spec, design spec, feature list or build checklist, asks "what are we missing", "what features does this project have", "is this app complete", "audit / validate / QA / check this app", "check the flows", "is this idea viable", "what should an app like this have", shares meeting notes or a transcript about an app, says "we discussed", "in the meeting we said", "did we miss anything", "check what my teammate added", "review this branch against the notes", "fix what you found", "review and fix", "auto-fix the gaps", says features or small functions keep getting missed, or starts work on an app that has no blueprint yet, even if they never say "PRD".
 ---
 
 # App Blueprint
@@ -22,8 +22,10 @@ People arrive one of three ways. Work out which from what they said, say which i
 | **Has meeting notes or a teammate's change.** "Here are the notes from Tuesday", "we discussed..." | **intake** | Every feature, change and decision from the discussion logged in `docs/blueprint/discussion-log.json` and put on the checklist, so it cannot be forgotten |
 | "Jordan added the upload feature, did we miss anything?", a branch, a pull request | **review** | `docs/blueprint/reviews/<date>.md`: what was discussed and is missing from the change, what was built differently than decided, which small functions the new work lacks |
 
+| **Wants the problems fixed, not just listed.** "Fix what you found", "review and fix", "auto-fix" | **fix** | The open findings worked through one at a time on a branch, each fix verified by a different agent than the one that made it. `docs/blueprint/fix-report.md` |
+
 A named mode wins: `/app-blueprint new`, `check <path>`, `validate <path>`, `intake <notes>`,
-`review <branch or PR>`. When the request fits two (notes pasted along with "and check Jordan's
+`review <branch or PR>`, `fix`. "Validate and fix" or "review and fix" runs the two back to back. When the request fits two (notes pasted along with "and check Jordan's
 branch"), run them in order: intake first, because review checks against what intake logged.
 
 In every mode the first move is the same: **listen, then ask only what you cannot find out
@@ -40,9 +42,11 @@ only about the addition, run the specialists on that scope, sweep the catalog fo
 drags in, and append the items with `checklist.py merge`. Existing items stay untouched. Check the
 cross-flow rule in `references/flow-rules.md` hardest here, because new features break old flows.
 
-**This skill plans and checks. It does not build.** New mode ends at an approved blueprint; validate
-ends at a gap report; review ends at a review a teammate can act on. That boundary is the point: a
-checker is only worth trusting if it is not also grading its own code.
+**This skill plans and checks. It does not build features.** New mode ends at an approved
+blueprint; validate ends at a gap report; review ends at a review a teammate can act on. The one
+exception is **fix** mode, which repairs findings the checks produced, only when the owner asks,
+and only with a separate agent verifying each repair. A checker is only worth trusting if it is not
+also grading its own work.
 
 ## Files it writes (in the project)
 
@@ -55,7 +59,9 @@ docs/blueprint/coverage.md       check mode only: what is already there
 docs/blueprint/gap-report.md     validate mode only
 docs/blueprint/discussion-log.json   intake: every requirement and decision from meetings, with its source
 docs/blueprint/reviews/*.md      review: one report per teammate change
+docs/blueprint/fix-report.md     fix: what was repaired, what needs a yes, what needs a person
 feature_list.json                the checklist (repo root)
+Grilled.md                       only when the user's instructions mention a Grilled.md gate
 founder/                         written by the founder-pack skills, if the viability gate runs them
 ```
 
@@ -101,7 +107,17 @@ Android, more than one), the stack (the saved default), whether money changes ha
 or regulated, and any deadline.
 
 ### 3. Viability gate: grill the idea and the features
-Follow `references/viability.md`. Two parts:
+Follow `references/viability.md`. Two parts, at two different moments: **the idea** is grilled after
+interview round 2 (roles and jobs) and before the stack and the remaining rounds, because there is
+no point choosing a stack for an idea that is about to change; **the features** are grilled after
+the idea-validation specialist in step 4 has produced its cut line.
+
+Keep the owner's total to about eight question rounds for a whole new-mode run. Combine where you
+can: the product-type recommendations in step 5 belong in the same round as the feature cut line.
+
+If the owner is not available, do not stall and do not launch the founder pack unattended (the buyer
+panel is expensive): run the one-round built-in version yourself, mark the viability review
+"unconfirmed by the owner" in the PRD, and carry on.
 
 - **The idea.** If the session has the founder pack (`founder-board`, `founder-competitors`,
   `founder-consumer`, `founder-pricing`, `founder-offer`), write `founder/idea.md` from the interview
@@ -130,8 +146,13 @@ to `docs/blueprint/work/<name>.md`. Do not pass a model unless the user asked fo
 | `agents/ui-design.md` | UI | Screen inventory, every state of every screen, design direction, components |
 | `agents/dev-architect.md` | Dev | Data model, CRUD and permission matrices, storage, auth, email, jobs, env, security |
 
-Order matters a little: market research and idea validation can run first and feed the other three,
-or all five run together and you reconcile after. For a small app run them together.
+**Run them in two waves.** Wave one, together: market research, idea validation, UX flows. Wave
+two, together, once UX has produced the screen and route list: UI design and dev architecture, each
+handed that list. Running all five at once looks faster and is not: three specialists each invent
+their own routes and screen boundaries, and reconciling them costs more than the wave it saved.
+
+Tell every specialist to keep its file to about two pages, tables over prose. These are working
+notes for the merge, and long ones slow every later step.
 
 If the session cannot spawn subagents, work through each brief yourself, one at a time, writing each
 output file before starting the next so each pass starts from a written record instead of memory.
@@ -141,9 +162,13 @@ Merge the five outputs into `PRD.md`, `TECHNICAL.md` and `DESIGN.md`. Where two 
 (UX wants a step the idea validator cut), decide, and record it under **Decisions** with the reason.
 
 Then sweep `references/completeness-catalog.md` against the draft. It is the list of things apps keep
-missing, organized by trigger ("if the app has accounts, it needs..."). Every catalog item that
-applies becomes a feature or an explicit "not in version one" line. This sweep is the main reason
-the skill exists; do not skim it.
+missing, organized by trigger ("if the app has accounts, it needs..."). Every catalog line gets one
+of three outcomes: a feature, an explicit "not in version one", or "not applicable" with a reason.
+Record the sweep in `docs/blueprint/work/catalog-sweep.md` (line, outcome, feature or reason). This
+sweep is the main reason the skill exists; do not skim it.
+
+`PRD.md` holds the final version of the flows. `work/ux-flows.md` is the draft they came from; do
+not keep editing both.
 
 Then open `references/product-types.md` at the product type and industry from the interview. It
 lists what users of **that kind** of product assume is there, tiered expected / recommended /
@@ -152,27 +177,40 @@ checklist (`source: product-type` or `industry`), declined ones go under "Not do
 reason. Recommend, never silently add: the owner's product is theirs to scope.
 
 ### 6. Blind pass
-Spawn `agents/blind-completeness.md` with **only** the one-paragraph idea, the roles, the platform
-and the stack. It must not see the draft. It independently works out everything the app has to do by
-living a first week as each role. Because it never saw your draft, it cannot inherit your blind spots.
+Spawn `agents/blind-completeness.md` with **only**: the idea in one paragraph, the roles, the
+platform, the stack, and the two scope lists from the interview (must have, out of scope), so it
+does not spend its effort on things already ruled out. It must not see the draft or any specialist
+output. It can run alongside the specialists; it needs nothing from them. It works out everything
+the app has to do by living a first week as each role. Because it never saw your draft, it cannot
+inherit your blind spots.
 
-Diff its list against yours. Anything it has that you do not is a candidate miss: add it, or cut it
-on purpose and say so. Anything you have that it does not is fine. Report the count: "blind pass
-added 9 features, 3 cut deliberately".
+Compare its table with your draft one row at a time. The unit is the capability (one row). A row
+your draft does not cover is a candidate miss: add it, or cut it on purpose and say why. Rows you
+already cover need no action. Report it as "blind pass: 21 capabilities added, 15 cut
+deliberately", and list both in `PRD.md` section 12.
 
 Without subagents this step loses its independence. Do the first-week walkthrough yourself anyway and
 tell the user the pass was not independent.
 
 ### 7. Write the checklist
 Spawn `agents/qa-checklist.md` (or follow it yourself) to turn the blueprint into `feature_list.json`.
-Format and rules are in `references/checklist.md`. Then run:
+Format and rules are in `references/checklist.md`. One writer is the default: a right-sized list
+(80 to 200 items for a small app) fits. If the app is large enough to need several writers, first
+write a one-page conventions sheet they all share (ID prefix per area, the seeded account names,
+the route list, how a test reads an email or advances the clock in development), then split by area.
+Then run:
 
 ```bash
 python3 <skill>/scripts/checklist.py validate feature_list.json
 python3 <skill>/scripts/checklist.py summary feature_list.json
 ```
 
-Fix whatever `validate` reports before showing anything to the user.
+Fix whatever `validate` reports before showing anything to the user. Then close two loops:
+- **Fixtures.** The writer returns a "Fixtures needed" list (accounts, seed data, and the test
+  affordances its steps rely on). Fold it into `TECHNICAL.md` under Test fixtures, or the first
+  build session cannot run a single test.
+- **IDs.** `PRD.md` sections 5 and 6 refer to feature IDs that did not exist when the PRD was
+  drafted. Fill them in now.
 
 ### 8. Stop for approval
 Show the user: the summary counts, the three documents, the **Assumptions** list, the **Decisions**
@@ -298,6 +336,33 @@ author unless the owner asks. Procedure and report template: `references/team-sy
 7. **Write the review** for the teammate: factual, specific, saying where each missed item was
    decided. Lead your reply with the verdict and the three things that most need attention.
 
+## Fix mode: review, fix and re-check automatically
+
+Runs only on request. It works from the latest report (gap report, review, or coverage), never from
+a list it made up. Full procedure, the three piles and the report template: `references/fix-loop.md`.
+
+1. **Safe place.** A git repository with a clean tree, on a new branch (`fix/blueprint-<date>`),
+   never the default branch and never a teammate's own branch. A dirty tree: stop and ask.
+2. **Sort the findings into three piles and show them in one message:**
+   **Auto** (clear fix, low or medium risk: a missing state, an unwired control, a stub, a missing
+   confirmation, an unenforced limit); **Needs a yes** (sign-in, permissions, payments, deleting or
+   migrating data, deploy config, anything newly sent to users, any product decision);
+   **Not from here** (a dashboard, a DNS record, a secret). Group findings by root cause.
+3. **Start the Auto pile at once.** Ask one question about the Needs-a-yes pile while it runs.
+4. **Loop, one finding at a time:** `agents/fixer.md` makes the smallest change and commits it;
+   `agents/fix-verifier.md`, which never sees the fixer's summary, runs the item's test steps and
+   re-checks every checklist item whose files were touched. Not fixed: back to a fresh fixer.
+   Two failed attempts: revert, mark "needs a person", move on.
+5. **Stop** when the piles are done, after five rounds, or if a round leaves more failures than it
+   started with.
+6. **Re-run the checks** (scan, lint, type-check, tests, `checklist.py validate` / `guard` /
+   `trace`), write `docs/blueprint/fix-report.md`, and leave the branch for the owner. No push, no
+   merge, no deploy.
+
+The loop never edits a checklist item's description or test steps, never deletes or loosens a test,
+and never marks anything `pass` without evidence. If the session has its own builder, verifier and
+reviewer harness, hand it the fix list and keep these rules.
+
 ## Rules that keep it honest
 
 - **Evidence or it did not happen.** A feature is `pass` only with evidence someone else could check:
@@ -356,3 +421,4 @@ This skill is the front door, not the whole house. After it finishes, defer to w
 | `references/checklist.md` | Writing or updating `feature_list.json` |
 | `references/validate.md` | Any check-mode or validate-mode run (report templates and statuses for both) |
 | `references/team-sync.md` | Any intake or review run: the discussion log format, reconciling, the review report |
+| `references/fix-loop.md` | Any fix run: the three piles, the fix and verify loop, its limits, the fix report |

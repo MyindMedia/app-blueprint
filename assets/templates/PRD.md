@@ -26,6 +26,7 @@ Verdict and conditions (each condition mapped to a feature, constraint, or open 
 
 ## 5. Features
 Grouped by area. Each line: what the user can do, the role, the job it serves. IDs match `feature_list.json`.
+Write "pending" in the ID column while drafting; fill it in once the checklist exists.
 | ID range | Area | Feature | Role | Job |
 
 ## 6. Flows

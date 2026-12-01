@@ -33,7 +33,10 @@ The interview record, the stack (one choice per layer), and any specialist outpu
 10. **Environment.** Every environment variable: name, which side reads it (server or client),
     secret or not, and that secrets live in the user's secret manager, not the repo.
 11. **Test fixtures.** Seeded test accounts for every role and the sample data the checklist's test
-    steps will rely on. Without these the checklist cannot be run.
+    steps will rely on, plus the development-only affordances a tester needs to run them: how to sign
+    in as a test user without a real inbox, how to read an email the app sent, how to move the clock
+    for reminders and expiries, how to replay or fake a payment webhook, and the amounts and states
+    of seeded records. Without these the checklist cannot be run.
 12. **Security and performance notes** specific to this app: the two or three places where a mistake
     exposes data or makes the app slow, and the pattern that avoids each.
 13. **Sensitive data.** If the interview mentions health, financial, children's or payment data, say
