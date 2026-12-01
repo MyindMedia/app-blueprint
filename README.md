@@ -96,3 +96,14 @@ MIT. See `LICENSE`.
   stacks it still reports stub markers and catalog coverage, and says what it could not map.
 - The scan is pattern matching. Every line is a lead to confirm by opening the file.
 - Check mode says what is present, never that it works. Only a live flow walk earns `pass`.
+
+## Checking the skill itself
+
+```bash
+python3 ~/.claude/skills/app-blueprint/scripts/selfcheck.py
+```
+
+Confirms the skill's files agree with each other: every file an instruction names exists, every brief is
+pointed at, every documented command exists in its script, the description fits the listing limit, and
+the docs and the tool use the same status and state words. It does not judge the quality of what the
+skill produces; `evals/evals.json` holds the prompts used for that.
