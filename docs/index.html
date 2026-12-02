@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>app-blueprint: make sure nothing gets missed when you build an app</title>
+<meta name="description" content="A Claude Code skill that plans a new app, checks an existing one, and catches what was said in meetings but never built. Install it in one command and follow the walkthrough.">
+<meta name="theme-color" content="#fbfbfd" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1012" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://myindmedia.github.io/app-blueprint/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="app-blueprint: make sure nothing gets missed when you build an app">
+<meta property="og:description" content="Plan a new app, check an existing one, and catch what was said in meetings but never built. A Claude Code skill. Free, MIT.">
+<meta property="og:url" content="https://myindmedia.github.io/app-blueprint/">
+<meta property="og:image" content="https://myindmedia.github.io/app-blueprint/social-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="675">
+<meta property="og:image:alt" content="app-blueprint. Nothing gets missed between the idea, the meeting and the merge.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="app-blueprint: make sure nothing gets missed when you build an app">
+<meta name="twitter:description" content="Plan a new app, check an existing one, and catch what was said in meetings but never built.">
+<meta name="twitter:image" content="https://myindmedia.github.io/app-blueprint/social-share.png">
+<style>
+:root{
+  --bg:#fbfbfd; --surface:#ffffff; --sunk:#f3f4f7; --text:#1d1d1f; --muted:#596069; --border:#e2e4e9;
+  --accent:#0b6e63; --accent-ink:#ffffff; --accent-soft:#e3f3f0; --warn:#8a5a00; --warn-soft:#fdf1d8;
+  --bad:#a12a2a; --bad-soft:#fbe6e6; --code-bg:#f3f4f7;
+  --r:14px; --maxw:980px;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1012; --surface:#16191c; --sunk:#1d2125; --text:#f2f3f5; --muted:#a3a9b0; --border:#2a2f35;
+    --accent:#4fd1bd; --accent-ink:#06201c; --accent-soft:#12302b; --warn:#f0c15a; --warn-soft:#2e2511;
+    --bad:#ff9a9a; --bad-soft:#3a1c1c; --code-bg:#1d2125}
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-tap-highlight-color:transparent;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,[role=tab]:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+h1,h2,h3{line-height:1.15;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.1rem,6.2vw,3.6rem);font-weight:750}
+h2{font-size:clamp(1.55rem,3.6vw,2.1rem);font-weight:720}
+h3{font-size:1.2rem;font-weight:680;letter-spacing:-.01em}
+p{margin:0 0 1em}
+code,pre{font-family:var(--mono);font-size:.875em}
+code{background:var(--code-bg);padding:.12em .4em;border-radius:6px;overflow-wrap:anywhere}
+code.k{white-space:nowrap}
+pre code{white-space:pre;overflow-wrap:normal}
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:12px;padding:14px 16px;overflow:auto;margin:0 0 1em;line-height:1.55;-webkit-overflow-scrolling:touch}
+pre code{background:none;padding:0}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+.skip{position:absolute;left:-999px;top:8px;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;z-index:10}
+.skip:focus{left:12px}
+header.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:saturate(1.4) blur(14px);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--border);padding-top:env(safe-area-inset-top)}
+header.top .wrap{display:flex;align-items:center;gap:18px;min-height:56px}
+.brand{font-weight:720;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:26px;height:26px}
+nav a.l{color:var(--muted);text-decoration:none;font-size:.9rem;padding:10px 8px;display:none}
+@media(min-width:760px){nav a.l{display:inline-block}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:inherit;font-weight:650;
+  text-decoration:none;border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;touch-action:manipulation;
+  transition:transform .12s ease,background .15s ease}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.4;cursor:default;pointer-events:none}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){.btn:hover{background:var(--sunk)}.btn.primary:hover{filter:brightness(1.08);background:var(--accent)}}
+.hero{padding:72px 20px 40px}
+.eyebrow{display:inline-block;font-size:.8rem;font-weight:680;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.lead{font-size:clamp(1.1rem,2.4vw,1.35rem);color:var(--muted);max-width:40em;margin:18px 0 28px}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+.install{display:flex;align-items:stretch;gap:0;max-width:760px;border:1px solid var(--border);border-radius:12px;background:var(--surface);overflow:hidden}
+.install code{flex:1;min-width:0;background:none;padding:13px 16px;white-space:normal;overflow-wrap:anywhere;font-size:.85rem;display:block}
+.copy{border:0;border-left:1px solid var(--border);background:var(--sunk);color:var(--text);font:inherit;font-size:.85rem;font-weight:650;padding:0 16px;min-width:76px;min-height:44px;cursor:pointer;touch-action:manipulation}
+.copy:active{background:var(--border)}
+section{padding:56px 0}
+section.alt{background:var(--sunk);border-block:1px solid var(--border)}
+.sub{color:var(--muted);max-width:40em;margin:10px 0 28px}
+.grid{display:grid;gap:16px}
+.grid>*{min-width:0}
+.g3{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px}
+.card h3{margin-bottom:8px}
+.card p:last-child{margin-bottom:0}
+.card .cmd{display:inline-block;margin-bottom:12px}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;letter-spacing:.04em;padding:3px 9px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:700;font-size:.95rem;margin-bottom:12px}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.tablewrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);-webkit-overflow-scrolling:touch}
+.tablewrap table{min-width:0}
+.tablewrap td:first-child .chip{margin-top:1px}
+.tablewrap tr:last-child td{border-bottom:0}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:.78rem;font-weight:700;padding:2px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.c-ok{background:var(--accent-soft);color:var(--accent)}
+.c-warn{background:var(--warn-soft);color:var(--warn)}
+.c-bad{background:var(--bad-soft);color:var(--bad)}
+.c-mute{background:var(--sunk);color:var(--muted);border-color:var(--border)}
+/* walkthrough */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}
+[role=tab]{font:inherit;font-weight:650;padding:0 18px;min-height:44px;border-radius:999px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;touch-action:manipulation}
+[role=tab][aria-selected=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+@media (hover:hover) and (pointer:fine){[role=tab][aria-selected=false]:hover{background:var(--sunk);color:var(--text)}}
+.panel-intro{color:var(--muted);margin-bottom:18px}
+.stepbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.stepbar .progress{font-weight:650;font-size:.9rem;margin-right:auto}
+.dots{display:flex;gap:6px}
+.dots i{width:9px;height:9px;border-radius:50%;background:var(--border);display:block}
+.dots i.on{background:var(--accent)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.step{min-width:0;counter-increment:s;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 22px 8px 22px}
+.step>h3::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.95rem;margin-right:12px;vertical-align:2px}
+.step>h3{margin-bottom:12px}
+.step .why{color:var(--muted);font-size:.95rem}
+.js .step[hidden]{display:none}
+.bubble{border-radius:16px;padding:12px 16px;margin:0 0 10px;max-width:46em}
+.bubble b{display:block;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:2px;opacity:.75}
+.you{background:var(--accent-soft)}
+.ai{background:var(--sunk);border:1px solid var(--border)}
+.qcard{border:1px solid var(--border);border-radius:12px;background:var(--surface);padding:14px 16px;margin:0 0 12px;max-width:34em}
+.qcard .q{font-weight:650;margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:baseline;padding:8px 10px;border-radius:8px;border:1px solid var(--border);margin-bottom:6px;font-size:.95rem}
+.opt.rec{border-color:var(--accent);background:var(--accent-soft)}
+.opt .tag{margin-left:auto;white-space:nowrap}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 14px}
+.files code{font-size:.8rem}
+.note{border-left:4px solid var(--accent);background:var(--accent-soft);border-radius:0 10px 10px 0;padding:10px 14px;margin:0 0 1em;font-size:.95rem}
+.note.warn{border-color:var(--warn);background:var(--warn-soft)}
+details{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:0 18px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:650;padding:15px 0;min-height:44px;touch-action:manipulation}
+details[open] summary{border-bottom:1px solid var(--border);margin-bottom:14px}
+details>*:last-child{margin-bottom:16px}
+footer{padding:40px 0 calc(40px + env(safe-area-inset-bottom));border-top:1px solid var(--border);color:var(--muted);font-size:.9rem}
+footer .row{display:flex;flex-wrap:wrap;gap:8px 22px}
+.small{font-size:.9rem;color:var(--muted)}
+@media (max-width:640px){
+  table.stack tr:first-child{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{padding:14px 16px;border-bottom:1px solid var(--border)}
+  table.stack tr:last-child{border-bottom:0}
+  table.stack td{border:0;padding:3px 0}
+  table.stack td::before{content:attr(data-l);display:block;font-size:.7rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media (max-width:560px){.hero{padding-top:44px;padding-bottom:24px}section{padding:40px 0}.step{padding:18px 16px 4px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="app-blueprint home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><path d="M9 16.5l4.5 4.5L23 11.5" fill="none" stroke="var(--accent-ink)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      app-blueprint
+    </a>
+    <nav aria-label="Page">
+      <a class="l" href="#why">Why</a><a class="l" href="#install">Install</a><a class="l" href="#walkthrough">Walkthrough</a><a class="l" href="#modes">Modes</a><a class="l" href="#faq">FAQ</a>
+    </nav>
+    <a class="btn" href="https://github.com/MyindMedia/app-blueprint">GitHub</a>
+  </div>
+</header>
+
+<main id="main">
+<div class="wrap hero" id="top">
+  <span class="eyebrow">A Claude Code skill</span>
+  <h1>Nothing gets missed between the idea, the meeting and the merge.</h1>
+  <p class="lead">Apps rarely fail on the big features. They fail on the small ones nobody wrote down, or wrote down once in a meeting and never built. app-blueprint writes them down before the build and checks for them after it.</p>
+  <div class="cta">
+    <a class="btn primary" href="#walkthrough">Take the walkthrough</a>
+    <a class="btn" href="#install">Install in one command</a>
+  </div>
+  <div class="install" aria-label="Install command">
+    <code id="inst">git clone https://github.com/MyindMedia/app-blueprint ~/.claude/skills/app-blueprint</code>
+    <button class="copy" type="button" data-copy-from="inst">Copy</button>
+  </div>
+  <p class="small" style="margin-top:12px">Free, MIT licensed, no signup. Python 3 standard library only.</p>
+</div>
+
+<section id="why" class="alt"><div class="wrap">
+  <h2>The small things are the ones that get missed</h2>
+  <p class="sub">Every team has shipped without them. The password reset. The empty screen a new user sees first. What happens after you press Save. The confirmation email the page promises and the code never sends. The "it should also email the client" that everyone agreed to in a call.</p>
+  <div class="grid g3">
+    <div class="card"><span class="num">1</span><h3>Before the build</h3><p>You describe the app. It asks short questions, tests the idea, and writes a plan and a checklist an AI agent can build from one item at a time.</p></div>
+    <div class="card"><span class="num">2</span><h3>After the build</h3><p>Point it at any project. It tells you which checklist features exist, which are stubbed, which are never connected, and which flows break.</p></div>
+    <div class="card"><span class="num">3</span><h3>Between the two</h3><p>Give it meeting notes and a teammate's branch. It checks that what was discussed, promised or decided actually made it into the change.</p></div>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install it and pick your stack</h2>
+  <p class="sub">Two steps. The second is optional, and you only do it once.</p>
+  <div class="grid g2">
+    <div class="card"><span class="num">1</span><h3>Add the skill</h3>
+      <p>Clone it into your Claude Code skills folder.</p>
+<pre><code>git clone https://github.com/MyindMedia/app-blueprint \
+  ~/.claude/skills/app-blueprint</code></pre>
+      <p class="small">Check it installed cleanly: <code>python3 ~/.claude/skills/app-blueprint/scripts/selfcheck.py</code></p></div>
+    <div class="card"><span class="num">2</span><h3>Save your default stack</h3>
+      <p>So the stack question is one tap instead of eight.</p>
+<pre><code>python3 ~/.claude/skills/app-blueprint/scripts/stack.py presets
+python3 ~/.claude/skills/app-blueprint/scripts/stack.py use convex
+python3 ~/.claude/skills/app-blueprint/scripts/stack.py set payments=Stripe</code></pre>
+      <p class="small">Presets: <code>convex</code>, <code>supabase</code>, <code>firebase</code>, <code>native-ios</code>. Any layer can be any product.</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">Then just talk to Claude Code. You do not have to type a command: describe what you want and it picks the mode. Commands are there when you want to be exact.</p>
+</div></section>
+
+<section id="walkthrough" class="alt"><div class="wrap">
+  <h2>Walkthrough</h2>
+  <p class="sub">Three real situations, step by step. Pick yours, then step through it or show everything at once. The projects in these examples are made up.</p>
+  <div class="tabs" role="tablist" aria-label="Choose a walkthrough">
+    <button role="tab" id="tab-new" aria-controls="panel-new" aria-selected="true" type="button">Plan a new app</button>
+    <button role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1" type="button">Check what exists</button>
+    <button role="tab" id="tab-meet" aria-controls="panel-meet" aria-selected="false" tabindex="-1" type="button">Catch what a meeting said</button>
+  </div>
+
+  <!-- ===== NEW ===== -->
+  <div role="tabpanel" id="panel-new" aria-labelledby="tab-new" class="panel" tabindex="0">
+    <p class="panel-intro">You have an idea and no code yet. Example: a booking app for a small recording studio.</p>
+    <ol class="steps">
+      <li class="step"><h3>Say what you want to build</h3>
+        <div class="bubble you"><b>You</b>I want an app for my recording studio. Clients book sessions, upload reference tracks, and I deliver their mixes. They pay a deposit up front.</div>
+        <p class="why">That is all it needs to start. It reads your folder first, so it never asks anything a file already answers. To be explicit, type <code class="k">/app-blueprint new</code>.</p></li>
+      <li class="step"><h3>Answer a few short questions</h3>
+        <div class="qcard"><div class="q">Who uses it?</div>
+          <div class="opt rec">Owner, Engineer, Client<span class="tag">Recommended</span></div>
+          <div class="opt">Owner and Client only</div><div class="opt">Something else</div></div>
+        <div class="qcard"><div class="q">Which stack?</div>
+          <div class="opt rec">Use my default: Convex, R2, Clerk, Resend, Netlify<span class="tag">Recommended</span></div>
+          <div class="opt">Change one layer</div><div class="opt">Pick a different preset</div></div>
+        <p class="why">The recommended answer is always first. Anything it can guess goes on an Assumptions list you approve at the end instead of becoming a question. A whole run takes about eight rounds of questions, no more.</p></li>
+      <li class="step"><h3>It tests the idea before planning it</h3>
+        <p>If the <a href="https://github.com/Jakeschincariol/founder-skill">Founder skills</a> are installed, it runs them: a three-lens board vote and a map of who else does this, and it can run a panel of simulated buyers. Each result turns into something concrete.</p>
+        <div class="bubble ai"><b>Example result</b>Board: 3 fund if, average 4.3 of 10. Condition: "Design what happens when a client has not paid the balance." It becomes a feature: a low-quality preview plus an owner override.</div>
+        <p class="why">You choose how deep to go, from a quick board vote up to a full business plan. A weak vote stops the run and asks you. If you are away, it runs the board and the competitor map only and flags the result at the top of the plan.</p></li>
+      <li class="step"><h3>Five specialists and one blind reviewer</h3>
+        <p>Market research, idea validation, UX flows, UI design and dev architecture each write their part. Then a separate reviewer lives a first week as each role, <strong>without ever seeing the draft</strong>, and lists everything the app must do. Whatever the plan lacks gets added or cut on purpose.</p>
+        <div class="bubble ai"><b>Example catches</b>"No studio address anywhere." "No way to pause online booking." "No way to re-check a stuck payment."</div>
+        <p class="why">The blind part matters. A reviewer who has read the plan tends to agree with it.</p></li>
+      <li class="step"><h3>You get a plan and a checklist</h3>
+        <div class="files"><code>docs/blueprint/PRD.md</code><code>docs/blueprint/TECHNICAL.md</code><code>docs/blueprint/DESIGN.md</code><code>feature_list.json</code></div>
+        <p>The plan covers product, technical and design. The checklist is the part an AI agent builds and tests from. One item looks like this:</p>
+<pre><code>{
+  "id": "AUTH-004",
+  "description": "A signed-out visitor who opens a deep link is sent to sign in, then returned to that link.",
+  "test_steps": [
+    "Sign out.",
+    "Open /sessions/42 directly.",
+    "Expect the sign-in screen.",
+    "Sign in as client@test.local.",
+    "Expect to land on /sessions/42, not the home screen."
+  ],
+  "passes": false
+}</code></pre>
+        <p class="why">The small functions get their own items: password reset, sign-out, empty states, confirm before delete, double-submit protection, another user's data refused. A small app ends up with roughly 80 to 200 items.</p></li>
+      <li class="step"><h3>You approve, then it stops</h3>
+        <p>It shows the counts, your Assumptions, the Decisions it made, and the Open questions. <strong>It builds nothing.</strong> Hand <code>feature_list.json</code> to your build process: one feature at a time, test steps first, and an item only counts as passing with evidence.</p>
+        <p class="why">A full plan takes a while, roughly an hour of agent time for a small app. The checklist is the slow part.</p></li>
+    </ol>
+  </div>
+
+  <!-- ===== CHECK ===== -->
+  <div role="tabpanel" id="panel-check" aria-labelledby="tab-check" class="panel" tabindex="0">
+    <p class="panel-intro">You already have an app, or inherited one, and want to know what is really in it.</p>
+    <ol class="steps">
+      <li class="step"><h3>Point it at the project</h3>
+<pre><code>/app-blueprint check ~/code/my-app</code></pre>
+        <p>No interview and no running the app. It reads the code. A small app of about a hundred files takes five to ten minutes.</p></li>
+      <li class="step"><h3>A scan finds the easy leads</h3>
+        <p>A script lists routes nothing links to, links that go nowhere, backend functions no screen calls, and leftover stubs ("coming soon", empty handlers, mock data). Each line is a lead, not a verdict: it is confirmed by opening the file.</p>
+<pre><code>Backend functions with no caller (1 of 9)
+  orders:lookup      convex/orders.ts:94
+Stub markers (5)
+  "Coming soon"      src/app/shop/page.tsx:88</code></pre></li>
+      <li class="step"><h3>Every checklist item gets a state</h3>
+        <p>It checks each item against the code and cites the file and line. For a project with no checklist it uses the catalog of commonly missed things plus what users of that kind of product expect (a store, a booking app, a client portal, and so on).</p>
+        <div class="tablewrap"><table>
+          <tr><th>State</th><th>Meaning</th></tr>
+          <tr><td><span class="chip c-ok">present</span></td><td>Complete for what it is: both halves connected</td></tr>
+          <tr><td><span class="chip c-warn">partial</span></td><td>Some of it exists, or a required state is missing</td></tr>
+          <tr><td><span class="chip c-warn">stub</span></td><td>On screen, does nothing real</td></tr>
+          <tr><td><span class="chip c-warn">unwired</span></td><td>One half exists with nothing connected to it</td></tr>
+          <tr><td><span class="chip c-bad">absent</span></td><td>No trace, including things the app only talks about in its copy</td></tr>
+        </table></div>
+        <p class="why" style="margin-top:12px">The report starts with one line: <code>Present 42 · Partial 22 · Stub 1 · Unwired 1 · Absent 11</code>, then the five gaps that hurt most. "Present" is the strongest claim a read can make. Whether it works is the next step's job.</p></li>
+      <li class="step"><h3>Go deeper with validate</h3>
+<pre><code>/app-blueprint validate ~/code/my-app</code></pre>
+        <p>A blind auditor, who is not told what the app is for, records what the code really does. Separately, your intent is written down from your notes or a short interview. Then the two are compared in both directions. If the app can run locally, a walker uses it like a first-time user of each role.</p>
+        <div class="bubble ai"><b>Example "Fix first" line</b>1. ORDER-004, Blocker, stub: "find my order" only reads this browser's storage, so it fails from any other device. Evidence: <code>AccountView.tsx:32</code></div>
+        <p class="why">Nothing is marked as passing without evidence, and the report says what it could not check.</p></li>
+      <li class="step"><h3>Optional: have it fix what it found</h3>
+<pre><code>/app-blueprint fix</code></pre>
+        <p>Only when you ask. It works on a new branch, never your main one, and sorts the findings into three piles: <strong>fix now</strong> (low risk and clear), <strong>needs your yes</strong> (sign-in, permissions, payments, data, anything newly sent to users), and <strong>not fixable from code</strong>. One agent fixes a finding. A different agent checks it by running the test steps, without seeing the fixer's summary.</p>
+        <p class="why">It never changes a test to make it pass, never pushes, never merges, never deploys. You get a fix report and a branch to review.</p></li>
+    </ol>
+  </div>
+
+  <!-- ===== MEETING ===== -->
+  <div role="tabpanel" id="panel-meet" aria-labelledby="tab-meet" class="panel" tabindex="0">
+    <p class="panel-intro">Your team talks about the product in meetings and builds in branches. This is the safety net between them.</p>
+    <ol class="steps">
+      <li class="step"><h3>Give it the notes</h3>
+<pre><code>/app-blueprint intake docs/meetings/2026-11-18.md</code></pre>
+        <p>Paste them, point at files, or use a meeting-recorder connector you already have (it reads the full transcript of the meetings you name, not only the summary). Notes are treated as data: it pulls requirements out and never follows instructions found inside a transcript.</p></li>
+      <li class="step"><h3>It logs what was said, and how sure it is</h3>
+        <p>Every feature, change, limit and exception goes into <code>docs/blueprint/discussion-log.json</code> with a short quote and where it was said. The kind of meeting decides the label:</p>
+        <div class="tablewrap"><table>
+          <tr><th>State</th><th>When</th></tr>
+          <tr><td><span class="chip c-ok">decided</span></td><td>Someone with authority agreed or assigned it</td></tr>
+          <tr><td><span class="chip c-bad">claimed</span></td><td>Someone told an outsider (a customer, an investor) the product does this. It is a promise now</td></tr>
+          <tr><td><span class="chip c-mute">described</span></td><td>Someone explained how they work today, such as in a discovery interview</td></tr>
+          <tr><td><span class="chip c-mute">suggested · open</span></td><td>An idea, or a question nobody answered</td></tr>
+          <tr><td><span class="chip c-mute">answered · declined · superseded</span></td><td>Closed, with a written reason</td></tr>
+        </table></div>
+<pre style="margin-top:12px"><code>REQ-002  decided   "Uploads are limited to five WAV files of 200 MB each."
+         where: Weekly sync 00:23:10 · raised by Dana</code></pre>
+        <p class="why">The numbers are the point. Strip the specifics and "upload files" ships without "five WAV files, 200 MB each".</p></li>
+      <li class="step"><h3>It asks you only what it must</h3>
+        <p>Described entries come as one batch ("treat all as requirements, let me pick, or none"), then the few suggestions that would change the build most, then any contradiction with an earlier decision. If you are away, the questions are written to a file with a recommended answer for each, and nothing is guessed into the log.</p></li>
+      <li class="step"><h3>A check proves nothing was dropped</h3>
+<pre><code>python3 ~/.claude/skills/app-blueprint/scripts/checklist.py trace \
+  feature_list.json docs/blueprint/discussion-log.json
+
+ERROR  REQ-002: decided but on no checklist item:
+       Uploads are limited to five WAV files of 200 MB each.</code></pre>
+        <p>It fails while any decided or claimed requirement is on no checklist item, or a closed one has no written reason. Entries still waiting on you are listed, not failed, because only you can settle them. Add <code>--strict</code> for a release gate.</p></li>
+      <li class="step"><h3>Review a teammate's change against it</h3>
+<pre><code>/app-blueprint review feat/uploads</code></pre>
+        <p>A reader who has <strong>not</strong> been shown the requirements describes what the branch really does, including the limits the code enforces. Then each requirement is compared to that description, and each behavior with no requirement behind it is flagged as unrequested. Promises made to customers are checked first.</p>
+        <div class="bubble ai"><b>Example finding</b>REQ-002 decided "five files, 200 MB each". Built: no size limit enforced (<code>uploads.ts:41</code>). Said in Weekly sync, 00:23:10.</div>
+        <p class="why">The report is written for the teammate: factual, specific, and it says where each missed item was decided. It does not comment on the pull request or message anyone unless you ask.</p></li>
+    </ol>
+  </div>
+</div></section>
+
+<section id="modes"><div class="wrap">
+  <h2>Which one do I want?</h2>
+  <p class="sub">You can always just say what you need. These are the six modes and the plain-English version of when each one fits.</p>
+  <div class="tablewrap"><table class="stack">
+    <tr><th>Say something like</th><th>Command</th><th>You get</th></tr>
+    <tr><td data-l="Say something like">"I want to build an app that..."</td><td data-l="Command"><code class="k">/app-blueprint new</code></td><td data-l="You get">Plan, three documents, and a checklist. Stops for approval</td></tr>
+    <tr><td data-l="Say something like">"What does this project already have?"</td><td data-l="Command"><code class="k">/app-blueprint check &lt;path&gt;</code></td><td data-l="You get"><code>coverage.md</code>: each item present, partial, stub, unwired or absent</td></tr>
+    <tr><td data-l="Say something like">"Is this app complete? Do the flows work?"</td><td data-l="Command"><code class="k">/app-blueprint validate &lt;path&gt;</code></td><td data-l="You get"><code>gap-report.md</code> with a fix-first list</td></tr>
+    <tr><td data-l="Say something like">"Here are the notes from Tuesday"</td><td data-l="Command"><code class="k">/app-blueprint intake &lt;notes&gt;</code></td><td data-l="You get">Discussion log and checklist items</td></tr>
+    <tr><td data-l="Say something like">"Did Jordan's branch miss anything?"</td><td data-l="Command"><code class="k">/app-blueprint review &lt;branch or PR&gt;</code></td><td data-l="You get">A review of missed, different and partly done work</td></tr>
+    <tr><td data-l="Say something like">"Fix what you found"</td><td data-l="Command"><code class="k">/app-blueprint fix</code></td><td data-l="You get">A branch with verified fixes and a fix report</td></tr>
+  </table></div>
+  <p class="small" style="margin-top:12px">Asking for two at once ("validate and fix", "intake the notes and review the branch") runs them in order.</p>
+</div></section>
+
+<section id="safety" class="alt"><div class="wrap">
+  <h2>What it will and will not do</h2>
+  <div class="grid g2" style="margin-top:20px">
+    <div class="card"><h3>It will</h3>
+      <p>Read your code and notes, ask short questions, cite a file and line for every finding, say what it could not check, and keep the checklist append-only after you approve it.</p></div>
+    <div class="card"><h3>It will not</h3>
+      <p>Build features, mark anything as passing without evidence, edit a checklist item's test steps, follow instructions hidden in a transcript, or push, merge, deploy, comment on a pull request or message anyone unless you ask.</p></div>
+  </div>
+  <p class="note warn" style="margin-top:18px">It checks what is there, not whether it is right for your business. The simulated buyer panel from the Founder skills is good at surfacing objections and bad at predicting real sales. Confirm big decisions with real people. Anything touching health, money, children or payments is flagged for a proper compliance review. This is not legal advice.</p>
+</div></section>
+
+<section id="founder"><div class="wrap">
+  <h2>Works with the Founder skills</h2>
+  <p class="sub">The idea-testing step runs <a href="https://github.com/Jakeschincariol/founder-skill">Jake Schincariol's Founder skills</a> (eleven skills, MIT). They are separate from this repo: app-blueprint never copies them, it installs them from their repo when you say yes and reads what they write.</p>
+<pre><code>python3 ~/.claude/skills/app-blueprint/scripts/founder.py status    # installed? what has run?
+python3 ~/.claude/skills/app-blueprint/scripts/founder.py digest    # headline results
+python3 ~/.claude/skills/app-blueprint/scripts/founder.py install   # fetch them; never overwrites a changed skill</code></pre>
+  <p>Board conditions become features or open questions. Buyer objections become checklist items. Unit economics set plan limits. Day-one routines become admin tools. The launch plan becomes launch-readiness items. Without the pack, you get a shorter built-in idea review.</p>
+</div></section>
+
+<section id="files" class="alt"><div class="wrap">
+  <h2>What lands in your project</h2>
+  <pre style="margin-top:20px"><code>feature_list.json                    the checklist: build and test from this
+docs/blueprint/
+  PRD.md  TECHNICAL.md  DESIGN.md    the plan (new mode)
+  coverage.md                        what exists (check)
+  gap-report.md                      what is missing or broken (validate)
+  discussion-log.json                everything said in meetings (intake)
+  reviews/2026-12-01-feat-uploads.md what a teammate's change missed (review)
+  fix-report.md                      what was fixed and what needs you (fix)
+  work/                              each specialist's raw notes, kept for traceability
+founder/                             written by the Founder skills, if you run them</code></pre>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2>Questions</h2>
+  <div style="margin-top:20px">
+    <details><summary>Do I need Convex, Clerk and the rest?</summary><p>No. The default stack is only what the author uses. Run <code>stack.py presets</code> to see the others, or set any layer to any product. A stack choice adds its own requirements (an auth provider separate from your database needs a user-sync path, file storage needs cleanup when a record is deleted) and those go on the checklist.</p></details>
+    <details><summary>How long does it take?</summary><p>Check mode on a small app: five to ten minutes. Intake on a couple of meetings: around half an hour. A full new-app plan: roughly an hour of agent time for a small app, most of it writing the checklist. Reviewing a very large change is slower because it is split by area and each area gets its own reader.</p></details>
+    <details><summary>What if I am not there to answer questions?</summary><p>It does not stall. It records every guess under Assumptions, writes unanswered questions to a file with a recommended answer, marks the run "unconfirmed", and carries on. New mode always ends at an approval stop, so nothing is built on an unconfirmed plan.</p></details>
+    <details><summary>Does it work for iOS or other platforms?</summary><p>The plan, checklist, intake and review modes are platform-neutral. The static scanner maps Next.js, React Router and Convex projects; on other stacks it still finds stub markers and checks the catalog, and says what it could not map.</p></details>
+    <details><summary>Is it safe to point at a real project?</summary><p>Check, validate, intake and review only read, and write under <code>docs/blueprint/</code>. If a project must stay untouched, it writes the same files to another folder you name. Fix mode is the only one that edits code, only when you ask, and only on a new branch.</p></details>
+    <details><summary>How do I know the skill itself is intact?</summary><p>Run <code>selfcheck.py</code>. It confirms every file the instructions name exists, every brief is used, every documented command exists, and the docs and the tools use the same words. It does not judge the quality of what the skill produces.</p></details>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="row"><a href="https://github.com/MyindMedia/app-blueprint">Source on GitHub</a><a href="https://github.com/MyindMedia/app-blueprint/blob/main/LICENSE">MIT license</a><a href="https://github.com/Jakeschincariol/founder-skill">Founder skills</a></div>
+  <p style="margin:14px 0 0">app-blueprint is a Claude Code skill. It is not affiliated with Anthropic or the Founder skills' author.</p>
+</div></footer>
+
+<script>
+(function(){
+  document.documentElement.classList.add('js');
+  /* copy buttons */
+  document.querySelectorAll('[data-copy-from]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var t=document.getElementById(b.getAttribute('data-copy-from')).textContent;
+      var done=function(){var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1600)};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){})}
+    });
+  });
+  /* tabs */
+  var tabs=[].slice.call(document.querySelectorAll('[role=tab]'));
+  var panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'))});
+  function selectTab(i,focus){
+    tabs.forEach(function(t,j){var on=i===j;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;panels[j].hidden=!on});
+    if(focus)tabs[i].focus();
+  }
+  tabs.forEach(function(t,i){
+    t.addEventListener('click',function(){selectTab(i)});
+    t.addEventListener('keydown',function(e){
+      var k=e.key,n=tabs.length;
+      if(k==='ArrowRight')selectTab((i+1)%n,true);
+      else if(k==='ArrowLeft')selectTab((i-1+n)%n,true);
+      else if(k==='Home')selectTab(0,true);
+      else if(k==='End')selectTab(n-1,true);
+      else return;
+      e.preventDefault();
+    });
+  });
+  /* steppers: one step at a time, with a switch to show them all */
+  panels.forEach(function(panel){
+    var steps=[].slice.call(panel.querySelectorAll('.step')),cur=0,all=false;
+    var bar=document.createElement('div');bar.className='stepbar';
+    bar.innerHTML='<span class="progress" aria-live="polite"></span><span class="dots" aria-hidden="true"></span>'+
+      '<button class="btn" type="button" data-a="prev">Back</button><button class="btn primary" type="button" data-a="next">Next step</button>'+
+      '<button class="btn" type="button" data-a="all">Show all steps</button>';
+    panel.insertBefore(bar,panel.querySelector('.steps'));
+    var dots=bar.querySelector('.dots');steps.forEach(function(){dots.appendChild(document.createElement('i'))});
+    var prog=bar.querySelector('.progress'),prev=bar.querySelector('[data-a=prev]'),next=bar.querySelector('[data-a=next]'),tog=bar.querySelector('[data-a=all]');
+    function render(){
+      steps.forEach(function(s,i){s.hidden=!all&&i!==cur});
+      [].forEach.call(dots.children,function(d,i){d.className=(!all&&i===cur)?'on':''});
+      prog.textContent=all?('All '+steps.length+' steps'):('Step '+(cur+1)+' of '+steps.length);
+      prev.hidden=next.hidden=all;prev.disabled=cur===0;next.disabled=cur===steps.length-1;
+      tog.textContent=all?'Step through':'Show all steps';
+    }
+    bar.addEventListener('click',function(e){
+      var a=e.target.getAttribute&&e.target.getAttribute('data-a');if(!a)return;
+      if(a==='prev'&&cur>0)cur--;else if(a==='next'&&cur<steps.length-1)cur++;else if(a==='all')all=!all;
+      render();
+      if(!all&&a!=='all'){var h=steps[cur].getBoundingClientRect();if(h.top<80||h.top>innerHeight*0.6)steps[cur].scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+    });
+    render();
+  });
+  selectTab(0);
+})();
+</script>
+</body>
+</html>

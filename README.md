@@ -1,5 +1,7 @@
 # app-blueprint
 
+**[Walkthrough: how to use it, step by step](https://myindmedia.github.io/app-blueprint/)**
+
 A Claude Code skill that makes sure nothing gets missed when a team builds an app: not in the plan,
 not in the code, and not between the meeting and the merge.
 
