@@ -91,7 +91,7 @@ Without subagents, do the audit yourself now, before step 3, and say it was not 
 | Found | Intent is |
 |---|---|
 | `docs/blueprint/` + `feature_list.json` | Those. Copy the list to a temp file first so `guard` can check it afterwards |
-| A PRD, spec, `Grilled.md` or `founder/` folder, but no checklist | Those documents; generate `feature_list.json` from them with `agents/qa-checklist.md` |
+| A PRD, spec, `Grilled.md` or `founder/` folder, but no checklist | Those documents (for `founder/`, read `founder.py digest` and `references/viability.md` "In validate mode"); generate `feature_list.json` from them with `agents/qa-checklist.md` |
 | Nothing | The short interview in `interview.md`, then a minimal `PRD.md`, then the checklist |
 
 - **The owner's current words outrank an old document.** If what they say now conflicts with a

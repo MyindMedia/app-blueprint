@@ -83,7 +83,11 @@ def main(argv) -> int:
             if short not in ref_names and not (root / "assets" / "templates" / short).exists() \
                     and short.lower() not in {"prd.md", "technical.md", "design.md", "skill.md", "readme.md", "grilled.md",
                                               "claude.md", "agents.md", "gap-report.md", "coverage.md", "audit.md", "scan.md",
-                                              "fix-report.md", "owner-questions.md", "review.md"}:
+                                              "fix-report.md", "owner-questions.md", "review.md",
+                                              # files the Founder pack writes into <project>/founder/
+                                              "idea.md", "board.md", "competitors.md", "results.md", "pricing.md",
+                                              "pricing-curve.md", "offer.md", "cfo.md", "ops.md", "launch.md",
+                                              "marketing.md", "brand.md", "summary.md", "business-plan.md"}:
                 warnings.append(f"{d.relative_to(root)}: mentions `{short}`, which is not a reference file")
 
     # 3. nothing is orphaned
@@ -107,7 +111,7 @@ def main(argv) -> int:
         except SyntaxError as e:
             errors.append(f"scripts/{p.name}: does not parse ({e})")
     all_docs = "".join(d.read_text() for d in docs)
-    for script in ("checklist.py", "stack.py"):
+    for script in ("checklist.py", "stack.py", "founder.py"):
         src = sources.get(script, "")
         # only real invocations: on a `python3 ...` line, or as inline code like `checklist.py merge`
         used = set(re.findall(r"python3 [^\n]*?" + re.escape(script) + r"\s+([a-z]+)\b", all_docs))

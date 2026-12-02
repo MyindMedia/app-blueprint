@@ -11,7 +11,9 @@ Product type: <type>      Industry: <industry>
 "We believe <who> will <do what> because <why>." Riskiest assumption, and the cheapest test of it.
 
 ### Viability review
-Run: <founder board / standard / full / one-round / skipped: reason>.
+Run: <founder quick / standard / full / launch-ready / everything / one-round / skipped: reason>.
+Board vote: <n fund, n fund if, n pass; score>. Buyer panel (simulated): <buy rate, top objections | not run>.
+Plan verdict: <Profitable | Not yet | Incomplete | not run>.
 Verdict and conditions (each condition mapped to a feature, constraint, or open question):
 | Condition or objection | Source (board, panel, owner) | Answered by |
 

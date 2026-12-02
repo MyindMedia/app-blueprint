@@ -115,17 +115,20 @@ the idea-validation specialist in step 4 has produced its cut line.
 Keep the owner's total to about eight question rounds for a whole new-mode run. Combine where you
 can: the product-type recommendations in step 5 belong in the same round as the feature cut line.
 
-If the owner is not available, do not stall and do not launch the founder pack unattended (the buyer
-panel is expensive): run the one-round built-in version yourself, mark the viability review
+If the owner is not available, do not stall: run the founder board and competitor map (they only
+write files), skip the buyer panel and the skills that build on it, mark the viability review
 "unconfirmed by the owner" in the PRD, and carry on.
 
-- **The idea.** If the session has the founder pack (`founder-board`, `founder-competitors`,
-  `founder-consumer`, `founder-pricing`, `founder-offer`), write `founder/idea.md` from the interview
-  so nothing is asked twice, offer the owner a depth (board only / standard / full / skip), and run
-  those skills through the Skill tool. Their results feed the specialists: the competitor map goes to
-  market research, buyer objections go to idea validation, board conditions become features or open
-  questions. A board vote of PASS stops the run until the owner decides. Without the founder pack,
-  do the one-round version in `viability.md`.
+- **The idea.** Run `python3 <skill>/scripts/founder.py status <project>`. If the Founder pack
+  (`github.com/Jakeschincariol/founder-skill`, eleven `founder-*` skills) is installed, write
+  `founder/idea.md` from the interview so nothing is asked twice, offer the owner a depth (quick /
+  standard / full / launch-ready / everything / skip), and run those skills through the Skill tool.
+  Their results feed the specialists: the competitor map to market research, buyer objections to
+  idea validation, unit economics to plan limits, day-one routines to admin tools, the launch plan
+  to launch readiness, board conditions to features or open questions. If the pack is missing,
+  offer `founder.py install` (it downloads code, so it needs a yes). A board vote of PASS stops the
+  run until the owner decides. Owner away: run the board and the competitor map only, skip the
+  buyer panel, and record any PASS at the top of the PRD.
 - **The features.** After the idea-validation specialist (step 4) has traced every feature to a job,
   put its cut line and its hardest questions to the owner, at most two rounds. The specialist
   proposes; the owner decides; every cut is written under "Not doing" with its reason.
@@ -405,9 +408,11 @@ This skill is the front door, not the whole house. After it finishes, defer to w
   hand off to it: `feature_list.json` already uses the fields they read (`id`, `priority`,
   `description`, `test_steps`, `passes`). Otherwise tell the user the checklist is ready and that the
   safest build loop is one feature at a time, tested against its steps before the next begins.
-- **Idea validation.** If the founder-pack skills are in the session, the viability gate runs them
-  instead of imitating them, and reads their `founder/` files back into the blueprint. If a
+- **Idea validation.** The Founder pack (`github.com/Jakeschincariol/founder-skill`) is the idea
+  grill. The viability gate runs its skills instead of imitating them and reads their `founder/`
+  files back into the blueprint (`references/viability.md` maps each file to what it feeds). If a
   `founder/` folder already exists, read it before the interview: those questions are answered.
+  `scripts/founder.py` checks it is installed, installs it on request, and summarizes its results.
 - **Alignment record.** If the user's instructions mention a `Grilled.md` gate, also write
   `Grilled.md` in the repo root (goal, scope, target users, stack, constraints, non-goals, open
   questions) from the PRD, so that gate is satisfied by this interview instead of a second one.

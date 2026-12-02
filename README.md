@@ -62,6 +62,7 @@ references/stacks.md                  what each stack choice forces you to build
 references/checklist.md               the feature_list.json format and how to write test steps
 references/validate.md                check and validate procedures, statuses, report templates
 scripts/stack.py                      saved default stack
+scripts/founder.py                    check, install and read the Founder pack
 scripts/checklist.py                  validate, summarize, guard, merge, and trace meeting requirements to feature_list.json
 scripts/scan.py                       static scan: dead links, orphan routes, unwired Convex functions, stub markers, catalog coverage
 assets/                               stack presets, catalog signals, document templates
@@ -77,6 +78,26 @@ assets/                               stack presets, catalog signals, document t
   into the PRD. Without them it runs a shorter built-in version.
 - **House design and compliance rules.** The UI specialist follows whatever design skills and rules
   the session has. Regulated data is flagged for review; this skill is not legal advice.
+
+## The Founder pack
+
+The idea-grilling step runs the Founder skills
+([Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill), MIT, by Jake
+Schincariol): a three-lens board vote, a competitor map, a panel of simulated buyers, pricing, the
+offer, unit economics, marketing, brand, operations, a launch plan and a compiled business plan. They
+are separate skills, not part of this repo, and app-blueprint never copies their code; it installs
+them from their repo on request and reads what they write into `founder/`.
+
+```bash
+python3 ~/.claude/skills/app-blueprint/scripts/founder.py status     # installed? what has run? what is next?
+python3 ~/.claude/skills/app-blueprint/scripts/founder.py digest     # headline results as JSON
+python3 ~/.claude/skills/app-blueprint/scripts/founder.py install    # fetch and install them (never overwrites a changed skill)
+```
+
+Each result feeds the blueprint: board conditions become features or open questions, buyer
+objections become checklist items, unit economics set plan limits, day-one routines become admin
+tools, the launch plan becomes launch-readiness items. Without the pack it runs a shorter built-in
+idea review.
 
 ## Privacy and safety
 

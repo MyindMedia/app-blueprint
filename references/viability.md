@@ -12,56 +12,107 @@ skipped it and why.
 **When it runs.** Part A (the idea) comes after interview round 2 and before the stack question.
 Part B (the features) comes after the idea-validation specialist has drawn its cut line.
 
-**If the owner is not available,** do not stall and do not start the founder pack unattended (the
-buyer panel spawns many agents). Run the one-round version of part A yourself, mark the review
-"unconfirmed by the owner", record part B's cut line as proposed, and carry on.
+**If the owner is not available,** do not stall. Part A runs in its owner-away form (below): the board
+and the competitor map run on their own, because they only write files and cost little; the buyer panel
+waits, because it spawns many agents and needs approvals. Mark the review "unconfirmed by the owner",
+record part B's cut line as proposed, and carry on. New mode ends at an approval stop anyway, so
+nothing is built on an unconfirmed review.
 
 ## Two parts
 
 **A. Is the business idea viable?** (the founder pack, when it is installed)
 **B. Is each feature viable?** (always)
 
-## A. The idea: use the founder pack if the session has it
+## A. The idea: the Founder pack
 
-Check the session's skill list for `founder-board`, `founder-competitors`, `founder-consumer`,
-`founder-pricing`, `founder-offer`. If they are there, they are better at this than a generic
-challenge, because they run real structured processes (a three-lens board vote, a competitor map
-from public sources, a panel of simulated buyers). Use them instead of improvising.
+The Founder pack (`github.com/Jakeschincariol/founder-skill`, MIT, by Jake Schincariol) is eleven
+skills that test a business before it is launched: a three-lens board vote, a competitor map from
+public sources, a panel of simulated buyers, pricing, the offer, unit economics, marketing, brand,
+operations, a launch plan, and a compiled business plan with a computed verdict. They write into
+`<project>/founder/`. They run real structured processes, so use them instead of improvising.
 
-1. **Hand over what you already know.** The founder skills read `founder/idea.md` in the project.
-   Write it from the interview record (what it is, who it is for, what it sells and at what price,
-   where and how, budget and constraints) so the owner is not asked the same things twice. If the
-   price or the customer is not known yet, ask for those now; the founder skills need them.
-2. **Offer a depth, recommended first.** One question:
+### 0. See what is there
+```bash
+python3 <skill>/scripts/founder.py status <project>     # installed? what has run? what is next?
+python3 <skill>/scripts/founder.py digest <project>     # the same, with the headline results, as JSON
+```
+- **Results already in `founder/`:** read them (`digest`) and use them. Do not run a skill again
+  unless the owner changed the idea or the price since it ran.
+- **Pack not installed:** offer to install it ("the Founder skills are not installed; they test the
+  idea before we plan it. Install them from their repo?"). On a yes, run
+  `python3 <skill>/scripts/founder.py install`; it fetches the repo above, copies the eleven skills
+  into the skills folder, and never overwrites one that differs. Installing needs the owner's yes,
+  because it downloads code. On a no, or with no one to ask, use the built-in version at the end of
+  this section and say the idea review was lighter than it could have been.
+- **Skills installed as a plugin** appear under the plugin's namespace
+  (`founder-skill:founder-board`); invoke them under that name.
 
-   | Depth | Runs | Use when |
-   |---|---|---|
-   | Board only | `founder-board` | A quick read before a small build |
-   | Standard (recommended for anything that will be sold) | `founder-board`, `founder-competitors`, `founder-consumer --quick` | A new product with paying customers |
-   | Full | Standard + `founder-pricing`, `founder-offer` | Pricing or the offer is the open question |
-   | Skip | nothing | The idea is not in question |
+### 1. Hand over what you already know
+The founder skills read `founder/idea.md`. Write it from the interview record (what it is, who it
+is for, what it sells and at what price, where and how, budget and constraints) so the owner is not
+asked the same things twice. If the price or the customer is not known yet, ask for those now; the
+board and the buyer panel need them. Do not invent a budget, a market size or a competitor.
 
-   The buyer panel spawns many subagents; say so before starting it, and prefer `--quick` first.
-3. **Invoke each skill through the Skill tool** and let it run its own process and write its own
-   files. Do not paraphrase their method or imitate their output.
-4. **Read the results back into the blueprint:**
+### 2. Choose the depth
 
-   | Founder output | Feeds |
-   |---|---|
-   | `founder/board.md` (scores, risks, FUND / FUND IF / PASS, conditions) | `PRD.md` section 2 "The bet"; each condition becomes a feature, a constraint, or an open question |
-   | `founder/competitors.md` | The market-research specialist starts from it instead of repeating it; table stakes and gaps go to the feature list |
-   | `founder/panel/results.md` (why buyers pass, in their words) | The idea-validation specialist: each common objection becomes a feature, an onboarding step, or copy; features nobody on the panel wanted are cut candidates |
-   | `founder/pricing.md` | Payments section of `TECHNICAL.md`, plans and gating in the feature list |
-   | `founder/offer.md` | What is included at each tier; onboarding promises the app must keep |
+**Owner present.** One question, recommended first:
 
-5. **If the board votes PASS, stop.** Show the owner the verdict and the reasons before writing a
-   PRD. They may change the idea, answer the objections, or go ahead anyway; that is their call,
-   and it gets recorded under Decisions.
+| Depth | Runs | Use when |
+|---|---|---|
+| Quick | `founder-board` | A small build, a quick read |
+| **Standard** (recommended for anything that will be sold) | board, `founder-competitors`, `founder-consumer --quick` | A new product with paying customers |
+| Full | Standard + `founder-pricing`, `founder-offer`, `founder-cfo` | Price, offer or unit economics is the open question |
+| Launch-ready | Full + `founder-ops`, `founder-launch` | The app will run a real operation (they feed admin tools and launch items) |
+| Everything | Launch-ready + `founder-marketing`, `founder-brand`, `founder-plan` | A business plan with a computed verdict is wanted too |
+| Skip | nothing | The idea is not in question (a client brief, an internal tool, a rebuild of something already selling) |
 
-If the founder pack is not installed, do part A yourself in one round: state the bet in one
-sentence, name the riskiest assumption, name what people use today instead, and ask the owner the
-three questions whose answers would most change the plan. Tell them a fuller idea review is
-available if they install a founder or idea-validation skill.
+The buyer panel is 20 subagents with `--quick` and 100 without, each writing a file, so say so
+first and suggest accept-edits mode for the run. Start with `--quick`.
+
+**Owner away.** Run `founder-board`, then `founder-competitors` (if web tools are available).
+Do not run the buyer panel, `pricing`, `offer` or `cfo`: they build on the panel, and the panel is
+the expensive one. List them under Open questions as "worth running when the owner is back".
+Never answer the skills' own questions for the owner; where a skill needs a price or a customer
+the interview did not give, leave that part out and say so.
+
+### 3. Run them
+Invoke each skill through the Skill tool and let it run its own process and write its own files.
+Do not paraphrase their method or imitate their output. Order is the pack's: board, competitors,
+consumer, pricing, offer, cfo, marketing, brand, ops, launch, plan. Each one's last line names the
+next, and `founder.py status` shows what is left.
+
+### 4. Read the results back into the blueprint
+
+| Founder output | Feeds |
+|---|---|
+| `board.md` (vote, risks, conditions) | `PRD.md` section 2 "The bet" and the Viability review table. Each condition becomes a feature, a constraint, or an open question |
+| `competitors.md` | The market-research specialist starts from it; table stakes and the gaps competitors leave go to the feature list |
+| `panel/results.md` (why buyers pass, what would flip a no) | Idea validation: each repeated objection becomes a feature, an onboarding step, a preview or copy; features no buyer wanted are cut candidates. Call it "panel evidence", never "customers said" |
+| `pricing.md`, `pricing-curve.md` | Plans and gating in the checklist; the Payments section of `TECHNICAL.md` |
+| `offer.md` | What each tier includes; promises the app's onboarding must keep |
+| `numbers.json`, `cfo.md` (unit economics, break-even) | Per-user cost ceilings and plan limits in `TECHNICAL.md` (storage, email, AI calls); billing items; the metric the admin dashboard must show |
+| `ops.md` (how it runs on day one: who does what, routines) | The **Admin and operations** section of the catalog: every routine a person must do becomes an admin screen or a notification, or is named as manual |
+| `launch.md` (the first test, the countdown) | Launch readiness (catalog section 18); a waitlist, pre-sale or landing page is a feature if the launch plan depends on it |
+| `marketing.md`, `brand.md` | `DESIGN.md` direction (positioning line, voice, name); share-image copy; analytics events the channels need |
+| `summary.md`, `business-plan.md` (verdict: Profitable, Not yet, Incomplete) | The top of the approval summary. A verdict of Not yet is shown, not softened |
+
+### 5. A PASS or "Not yet"
+With the owner present, a board vote of PASS (or a plan verdict of Not yet) stops the run until
+they decide: change the idea, answer the objections, or go ahead anyway. That is their call and it
+is recorded under Decisions. With the owner away, record it as the first line of `PRD.md` and the
+first thing in the approval summary, and carry on to the approval stop.
+
+### 6. The limits, said once
+The buyer panel is simulated: good at surfacing objections and wording, bad at predicting real
+conversion, and agreeable by nature, so its buy rate is an upper bound. Confirm the big calls with
+real people (a waitlist, a pre-sale, a landing page with a price) before committing money. Never
+present panel quotes as customer testimonials.
+
+### Built-in version (pack not installed, or declined)
+Do part A yourself in one round: state the bet in one sentence, name the riskiest assumption, name
+what people use today instead, and ask the owner the three questions whose answers would most change
+the plan (owner away: put them in Open questions with your default answer). Say plainly that a fuller
+idea review is available if the Founder skills are installed.
 
 ## B. The features: grill the list (always)
 
@@ -89,6 +140,10 @@ Rules for the grilling:
 
 ## In validate mode
 
-If `founder/` exists in the project, read it as part of intent: the buyer objections and board
-conditions are requirements the audit should check for ("the panel said they would not pay without
-a free preview: is there one?"). Do not run the founder skills during an audit unless the owner asks.
+If `founder/` exists in the project, run `founder.py digest <project>` and read it as part of
+intent. The buyer objections, the "what would flip a no" answers and the board's conditions are
+requirements the audit checks for ("the panel said they would not pay without a free preview: is
+there one?"), added to the checklist with `source: founder`. `ops.md` routines are checked against
+the admin tools that exist; `launch.md` against the launch-readiness items. Do not run the founder
+skills during an audit or a review unless the owner asks, and say when a result predates a big
+change to the product.
