@@ -3,9 +3,9 @@
   "evals": [
     {
       "id": 0,
-      "name": "new-studio-booking",
-      "prompt": "Plan a new app: SessionDesk, a web app for a small recording studio (clients book sessions, upload reference tracks and stems, the engineer delivers mixes, the owner gets paid by deposit and balance). Roles: Owner, Engineer, Client. Stack: Next.js, Convex, R2, Clerk, Resend, Stripe, Netlify. Write the technical and design PRD plus a feature_list.json an AI agent can build from and test against.",
-      "expected_output": "PRD, technical and design docs plus a feature_list.json that includes the small functions plans usually miss: account recovery, sign-out, return to the intended page after sign-in, empty states, permission negatives, payment webhook, upload limits, stored-file cleanup, double booking, user-record sync.",
+      "name": "new-money-tracker",
+      "prompt": "Plan a new app: a mobile web app for tracking money. People log expenses on their phone, attach receipt photos, set category budgets, share one budget with a partner, and see a monthly dashboard with warnings near a budget. Roles: Owner, Member. Stack: Next.js, Convex, R2, Clerk, Resend, Netlify. Write the technical and design PRD plus a feature_list.json an AI agent can build from and test against.",
+      "expected_output": "PRD, technical and design docs plus a feature_list.json that includes the small functions plans usually miss: account recovery, sign-out, return to the intended page after sign-in, empty states, another member's data refused, edit and undo of a wrong entry, receipt upload limits and cleanup, duplicate-entry protection, data export, user-record sync.",
       "files": []
     },
     {

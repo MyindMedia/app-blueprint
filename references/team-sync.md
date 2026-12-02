@@ -24,9 +24,9 @@ A JSON array. One entry per thing said that affects what the app does.
   "decided_by": "Sam",
   "type": "change",
   "state": "decided",
-  "statement": "Clients get an email when a session's status changes, not only at booking.",
-  "quote": "it should also email the client when the status changes",
-  "details": ["Applies to confirmed, rescheduled and cancelled", "Engineer is not emailed"],
+  "statement": "Everyone on a shared budget gets an email at 80 percent of a category budget, not only at 100 percent.",
+  "quote": "it should also warn us at eighty percent",
+  "details": ["Applies to every category budget", "The budget owner is also emailed at 100 percent"],
   "features": ["MAIL-007", "MAIL-008"],
   "resolution": "",
   "delivered": false
@@ -98,7 +98,7 @@ returns candidate entries. What to catch:
 - things removed or pushed out of scope;
 - **specifics**: every number, limit, role, deadline, exception, and "it must also...". These are
   the small functions that go missing. A requirement stripped of its specifics is how "upload
-  files" ships without "up to five, 200 MB each, WAV only";
+  receipts" ships without "up to five photos, 10 MB each, images only";
 - acceptance details for features already on the checklist;
 - bugs reported, and questions nobody answered;
 - who is doing what, when it bears on the build.

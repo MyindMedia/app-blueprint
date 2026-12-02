@@ -40,8 +40,8 @@ A meeting can be more than one kind; classify each part.
    a feature asked for; a change to how something works; a choice between options; something cut
    or postponed; a limit, number, role, date or exception; "it should also..."; "don't forget...";
    a bug someone hit; a question left hanging; someone taking on a build task.
-2. **Write one entry per requirement**, in the log format. Split compound statements: "clients can
-   upload up to five WAV files and get an email when the engineer downloads them" is an upload
+2. **Write one entry per requirement**, in the log format. Split compound statements: "members can
+   attach up to five receipt photos and get an email when a teammate comments on one" is an upload
    requirement, two limits in its `details`, and an email requirement.
 3. **Keep every specific** in `details`. Numbers, units, who, when, which statuses, which screen,
    exceptions. If a specific was discussed and left unsettled, record it as an `open` question.

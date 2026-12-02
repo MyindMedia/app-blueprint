@@ -38,6 +38,7 @@
     --bad:#ff9a9a; --bad-soft:#3a1c1c; --code-bg:#1d2125}
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 var(--sans);-webkit-tap-highlight-color:transparent;
   padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
@@ -187,7 +188,7 @@ footer .row{display:flex;flex-wrap:wrap;gap:8px 22px}
 
 <section id="why" class="alt"><div class="wrap">
   <h2>The small things are the ones that get missed</h2>
-  <p class="sub">Every team has shipped without them. The password reset. The empty screen a new user sees first. What happens after you press Save. The confirmation email the page promises and the code never sends. The "it should also email the client" that everyone agreed to in a call.</p>
+  <p class="sub">Every team has shipped without them. The password reset. The empty screen a new user sees first. What happens after you press Save. The confirmation email the page promises and the code never sends. The "it should also warn us at 80 percent" that everyone agreed to in a call.</p>
   <div class="grid g3">
     <div class="card"><span class="num">1</span><h3>Before the build</h3><p>You describe the app. It asks short questions, tests the idea, and writes a plan and a checklist an AI agent can build from one item at a time.</p></div>
     <div class="card"><span class="num">2</span><h3>After the build</h3><p>Point it at any project. It tells you which checklist features exist, which are stubbed, which are never connected, and which flows break.</p></div>
@@ -225,26 +226,26 @@ python3 ~/.claude/skills/app-blueprint/scripts/stack.py set payments=Stripe</cod
 
   <!-- ===== NEW ===== -->
   <div role="tabpanel" id="panel-new" aria-labelledby="tab-new" class="panel" tabindex="0">
-    <p class="panel-intro">You have an idea and no code yet. Example: a booking app for a small recording studio.</p>
+    <p class="panel-intro">You have an idea and no code yet. Example: a phone-friendly web app for tracking your money.</p>
     <ol class="steps">
       <li class="step"><h3>Say what you want to build</h3>
-        <div class="bubble you"><b>You</b>I want an app for my recording studio. Clients book sessions, upload reference tracks, and I deliver their mixes. They pay a deposit up front.</div>
+        <div class="bubble you"><b>You</b>I want a mobile web app to track my money. I log expenses on my phone, see where it goes each month on a dashboard, and get a warning when I am close to a budget.</div>
         <p class="why">That is all it needs to start. It reads your folder first, so it never asks anything a file already answers. To be explicit, type <code class="k">/app-blueprint new</code>.</p></li>
       <li class="step"><h3>Answer a few short questions</h3>
         <div class="qcard"><div class="q">Who uses it?</div>
-          <div class="opt rec">Owner, Engineer, Client<span class="tag">Recommended</span></div>
-          <div class="opt">Owner and Client only</div><div class="opt">Something else</div></div>
+          <div class="opt rec">Me and a partner, one shared budget<span class="tag">Recommended</span></div>
+          <div class="opt">Just me</div><div class="opt">Something else</div></div>
         <div class="qcard"><div class="q">Which stack?</div>
           <div class="opt rec">Use my default: Convex, R2, Clerk, Resend, Netlify<span class="tag">Recommended</span></div>
           <div class="opt">Change one layer</div><div class="opt">Pick a different preset</div></div>
         <p class="why">The recommended answer is always first. Anything it can guess goes on an Assumptions list you approve at the end instead of becoming a question. A whole run takes about eight rounds of questions, no more.</p></li>
       <li class="step"><h3>It tests the idea before planning it</h3>
         <p>If the <a href="https://github.com/Jakeschincariol/founder-skill">Founder skills</a> are installed, it runs them: a three-lens board vote and a map of who else does this, and it can run a panel of simulated buyers. Each result turns into something concrete.</p>
-        <div class="bubble ai"><b>Example result</b>Board: 3 fund if, average 4.3 of 10. Condition: "Design what happens when a client has not paid the balance." It becomes a feature: a low-quality preview plus an owner override.</div>
+        <div class="bubble ai"><b>Example result</b>Board: 3 fund if, average 5.1 of 10. Condition: "Prove people keep logging after the first week: adding an expense must take under ten seconds." It becomes a feature: a one-tap quick-add on the home screen.</div>
         <p class="why">You choose how deep to go, from a quick board vote up to a full business plan. A weak vote stops the run and asks you. If you are away, it runs the board and the competitor map only and flags the result at the top of the plan.</p></li>
       <li class="step"><h3>Five specialists and one blind reviewer</h3>
         <p>Market research, idea validation, UX flows, UI design and dev architecture each write their part. Then a separate reviewer lives a first week as each role, <strong>without ever seeing the draft</strong>, and lists everything the app must do. Whatever the plan lacks gets added or cut on purpose.</p>
-        <div class="bubble ai"><b>Example catches</b>"No studio address anywhere." "No way to pause online booking." "No way to re-check a stuck payment."</div>
+        <div class="bubble ai"><b>Example catches</b>"No way to undo or edit a wrong entry." "Nothing sensible shown on day one, before any expenses exist." "No way to export your own data."</div>
         <p class="why">The blind part matters. A reviewer who has read the plan tends to agree with it.</p></li>
       <li class="step"><h3>You get a plan and a checklist</h3>
         <div class="files"><code>docs/blueprint/PRD.md</code><code>docs/blueprint/TECHNICAL.md</code><code>docs/blueprint/DESIGN.md</code><code>feature_list.json</code></div>
@@ -254,10 +255,10 @@ python3 ~/.claude/skills/app-blueprint/scripts/stack.py set payments=Stripe</cod
   "description": "A signed-out visitor who opens a deep link is sent to sign in, then returned to that link.",
   "test_steps": [
     "Sign out.",
-    "Open /sessions/42 directly.",
+    "Open /budgets/42 directly.",
     "Expect the sign-in screen.",
-    "Sign in as client@test.local.",
-    "Expect to land on /sessions/42, not the home screen."
+    "Sign in as partner@test.local.",
+    "Expect to land on /budgets/42, not the home screen."
   ],
   "passes": false
 }</code></pre>
@@ -278,9 +279,9 @@ python3 ~/.claude/skills/app-blueprint/scripts/stack.py set payments=Stripe</cod
       <li class="step"><h3>A scan finds the easy leads</h3>
         <p>A script lists routes nothing links to, links that go nowhere, backend functions no screen calls, and leftover stubs ("coming soon", empty handlers, mock data). Each line is a lead, not a verdict: it is confirmed by opening the file.</p>
 <pre><code>Backend functions with no caller (1 of 9)
-  orders:lookup      convex/orders.ts:94
+  budgets:exportCsv  convex/budgets.ts:94
 Stub markers (5)
-  "Coming soon"      src/app/shop/page.tsx:88</code></pre></li>
+  "Coming soon"      src/app/reports/page.tsx:88</code></pre></li>
       <li class="step"><h3>Every checklist item gets a state</h3>
         <p>It checks each item against the code and cites the file and line. For a project with no checklist it uses the catalog of commonly missed things plus what users of that kind of product expect (a store, a booking app, a client portal, and so on).</p>
         <div class="tablewrap"><table>
@@ -291,11 +292,11 @@ Stub markers (5)
           <tr><td><span class="chip c-warn">unwired</span></td><td>One half exists with nothing connected to it</td></tr>
           <tr><td><span class="chip c-bad">absent</span></td><td>No trace, including things the app only talks about in its copy</td></tr>
         </table></div>
-        <p class="why" style="margin-top:12px">The report starts with one line: <code>Present 42 · Partial 22 · Stub 1 · Unwired 1 · Absent 11</code>, then the five gaps that hurt most. "Present" is the strongest claim a read can make. Whether it works is the next step's job.</p></li>
+        <p class="why" style="margin-top:12px">The report starts with one line: <code>Present 31 · Partial 9 · Stub 2 · Unwired 1 · Absent 7</code>, then the five gaps that hurt most. "Present" is the strongest claim a read can make. Whether it works is the next step's job.</p></li>
       <li class="step"><h3>Go deeper with validate</h3>
 <pre><code>/app-blueprint validate ~/code/my-app</code></pre>
         <p>A blind auditor, who is not told what the app is for, records what the code really does. Separately, your intent is written down from your notes or a short interview. Then the two are compared in both directions. If the app can run locally, a walker uses it like a first-time user of each role.</p>
-        <div class="bubble ai"><b>Example "Fix first" line</b>1. ORDER-004, Blocker, stub: "find my order" only reads this browser's storage, so it fails from any other device. Evidence: <code>AccountView.tsx:32</code></div>
+        <div class="bubble ai"><b>Example "Fix first" line</b>1. EXP-009, Blocker, stub: Delete removes the row on screen but never tells the server, so the expense comes back on refresh. Evidence: <code>ExpenseRow.tsx:41</code></div>
         <p class="why">Nothing is marked as passing without evidence, and the report says what it could not check.</p></li>
       <li class="step"><h3>Optional: have it fix what it found</h3>
 <pre><code>/app-blueprint fix</code></pre>
@@ -321,9 +322,9 @@ Stub markers (5)
           <tr><td><span class="chip c-mute">suggested · open</span></td><td>An idea, or a question nobody answered</td></tr>
           <tr><td><span class="chip c-mute">answered · declined · superseded</span></td><td>Closed, with a written reason</td></tr>
         </table></div>
-<pre style="margin-top:12px"><code>REQ-002  decided   "Uploads are limited to five WAV files of 200 MB each."
+<pre style="margin-top:12px"><code>REQ-002  decided   "Receipt photos are limited to five per expense, 10 MB each."
          where: Weekly sync 00:23:10 · raised by Dana</code></pre>
-        <p class="why">The numbers are the point. Strip the specifics and "upload files" ships without "five WAV files, 200 MB each".</p></li>
+        <p class="why">The numbers are the point. Strip the specifics and "attach receipts" ships without "five photos, 10 MB each".</p></li>
       <li class="step"><h3>It asks you only what it must</h3>
         <p>Described entries come as one batch ("treat all as requirements, let me pick, or none"), then the few suggestions that would change the build most, then any contradiction with an earlier decision. If you are away, the questions are written to a file with a recommended answer for each, and nothing is guessed into the log.</p></li>
       <li class="step"><h3>A check proves nothing was dropped</h3>
@@ -331,12 +332,12 @@ Stub markers (5)
   feature_list.json docs/blueprint/discussion-log.json
 
 ERROR  REQ-002: decided but on no checklist item:
-       Uploads are limited to five WAV files of 200 MB each.</code></pre>
+       Receipt photos are limited to five per expense, 10 MB each.</code></pre>
         <p>It fails while any decided or claimed requirement is on no checklist item, or a closed one has no written reason. Entries still waiting on you are listed, not failed, because only you can settle them. Add <code>--strict</code> for a release gate.</p></li>
       <li class="step"><h3>Review a teammate's change against it</h3>
-<pre><code>/app-blueprint review feat/uploads</code></pre>
+<pre><code>/app-blueprint review feat/receipts</code></pre>
         <p>A reader who has <strong>not</strong> been shown the requirements describes what the branch really does, including the limits the code enforces. Then each requirement is compared to that description, and each behavior with no requirement behind it is flagged as unrequested. Promises made to customers are checked first.</p>
-        <div class="bubble ai"><b>Example finding</b>REQ-002 decided "five files, 200 MB each". Built: no size limit enforced (<code>uploads.ts:41</code>). Said in Weekly sync, 00:23:10.</div>
+        <div class="bubble ai"><b>Example finding</b>REQ-002 decided "five photos, 10 MB each". Built: no size limit enforced (<code>receipts.ts:41</code>). Said in Weekly sync, 00:23:10.</div>
         <p class="why">The report is written for the teammate: factual, specific, and it says where each missed item was decided. It does not comment on the pull request or message anyone unless you ask.</p></li>
     </ol>
   </div>
@@ -385,7 +386,7 @@ docs/blueprint/
   coverage.md                        what exists (check)
   gap-report.md                      what is missing or broken (validate)
   discussion-log.json                everything said in meetings (intake)
-  reviews/2026-12-01-feat-uploads.md what a teammate's change missed (review)
+  reviews/2026-12-01-feat-receipts.md what a teammate's change missed (review)
   fix-report.md                      what was fixed and what needs you (fix)
   work/                              each specialist's raw notes, kept for traceability
 founder/                             written by the Founder skills, if you run them</code></pre>
