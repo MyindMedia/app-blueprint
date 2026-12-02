@@ -14,6 +14,7 @@ Product type: <type>      Industry: <industry>
 Run: <founder quick / standard / full / launch-ready / everything / one-round / skipped: reason>.
 Board vote: <n fund, n fund if, n pass; score>. Buyer panel (simulated): <buy rate, top objections | not run>.
 Plan verdict: <Profitable | Not yet | Incomplete | not run>.
+Owner review: <confirmed on <date> | UNCONFIRMED BY THE OWNER>.
 Verdict and conditions (each condition mapped to a feature, constraint, or open question):
 | Condition or objection | Source (board, panel, owner) | Answered by |
 

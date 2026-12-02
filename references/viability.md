@@ -70,10 +70,16 @@ The buyer panel is 20 subagents with `--quick` and 100 without, each writing a f
 first and suggest accept-edits mode for the run. Start with `--quick`.
 
 **Owner away.** Run `founder-board`, then `founder-competitors` (if web tools are available).
-Do not run the buyer panel, `pricing`, `offer` or `cfo`: they build on the panel, and the panel is
-the expensive one. List them under Open questions as "worth running when the owner is back".
-Never answer the skills' own questions for the owner; where a skill needs a price or a customer
-the interview did not give, leave that part out and say so.
+Run nothing else: not the buyer panel, `pricing`, `offer` or `cfo` (they build on the panel, and
+the panel is the expensive one), and not `marketing`, `brand`, `ops`, `launch` or `plan` (they build
+on those). List every skill you did not run under Open questions as "worth running when the owner
+is back".
+- **Never answer a skill's own questions for the owner.** `founder-board` asks for a missing
+  name, customer, product or price. With the owner away, write "not stated" for that field in
+  `founder/idea.md`, tell the skill it must not ask, and let it name the gap as an open question.
+- **Blocked sources.** Review and pricing sites often refuse automated fetches. Do not retry a
+  blocked site or work around it. Use what search results show, label it "from search snippets",
+  and let the thin section say it is thin.
 
 ### 3. Run them
 Invoke each skill through the Skill tool and let it run its own process and write its own files.
@@ -96,11 +102,23 @@ next, and `founder.py status` shows what is left.
 | `marketing.md`, `brand.md` | `DESIGN.md` direction (positioning line, voice, name); share-image copy; analytics events the channels need |
 | `summary.md`, `business-plan.md` (verdict: Profitable, Not yet, Incomplete) | The top of the approval summary. A verdict of Not yet is shown, not softened |
 
-### 5. A PASS or "Not yet"
-With the owner present, a board vote of PASS (or a plan verdict of Not yet) stops the run until
-they decide: change the idea, answer the objections, or go ahead anyway. That is their call and it
-is recorded under Decisions. With the owner away, record it as the first line of `PRD.md` and the
-first thing in the approval summary, and carry on to the approval stop.
+**Choosing between feature, constraint and open question for a board condition:**
+a condition that names something a user would see or do ("script the first five minutes") is a
+**feature or flow**; a condition that limits scope, cost or approach ("treat it as an internal
+tool", "cap build cost") is a **constraint** in `PRD.md` or `TECHNICAL.md`; a condition that needs a
+number, a name or a decision only the owner has is an **open question** with your default answer
+beside it. When a condition could be two, record both.
+
+### 5. A PASS, a weak vote, or "Not yet"
+A **weak result** is anything that is not a clear fund: a board vote of PASS, a vote where every
+member says "fund if" with an average under 5 of 10, or a plan verdict of Not yet.
+
+With the owner present, a weak result stops the run until they decide: change the idea, answer the
+objections, or go ahead anyway. That is their call and it is recorded under Decisions. With the
+owner away, record it as the first line of `PRD.md` and the first thing in the approval summary
+("Board: 3 fund if, average 4.3 of 10: the idea has conditions the owner has not answered"), and
+carry on to the approval stop. A weak result is information, never a reason to quietly change the
+plan.
 
 ### 6. The limits, said once
 The buyer panel is simulated: good at surfacing objections and wording, bad at predicting real
